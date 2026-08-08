@@ -24,8 +24,9 @@ add_action(
 
 		register_nav_menus(
 			array(
-				'primary' => __( 'Primary Menu', 'tempo' ),
-				'footer'  => __( 'Footer Menu', 'tempo' ),
+				'primary'  => __( 'Primary Menu', 'tempo' ),
+				'footer_1' => __( 'Footer Menu 1', 'tempo' ),
+				'footer_2' => __( 'Footer Menu 2', 'tempo' ),
 			)
 		);
 

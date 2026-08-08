@@ -18,6 +18,8 @@ foreach (
 		'inc/setup.php',
 		'inc/vite.php',
 		'inc/acf.php',
+		'inc/icons.php',
+		'inc/options.php',
 		'inc/components.php',
 		'inc/enqueue.php',
 		'inc/template-tags.php',

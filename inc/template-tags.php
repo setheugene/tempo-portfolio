@@ -27,3 +27,23 @@ function tempo_posted_on(): void {
 		esc_html( get_the_author() )
 	);
 }
+
+/**
+ * The display name of whichever menu is currently assigned to a nav
+ * menu location, e.g. for use as a column heading. Falls back if
+ * nothing is assigned yet.
+ *
+ * @param string $location Registered nav menu location key.
+ * @param string $fallback Fallback label when no menu is assigned.
+ */
+function tempo_get_nav_menu_name( string $location, string $fallback = '' ): string {
+	$locations = get_nav_menu_locations();
+
+	if ( empty( $locations[ $location ] ) ) {
+		return $fallback;
+	}
+
+	$menu = wp_get_nav_menu_object( $locations[ $location ] );
+
+	return $menu ? $menu->name : $fallback;
+}

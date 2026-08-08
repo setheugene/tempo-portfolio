@@ -84,13 +84,25 @@ On `wp_enqueue_scripts`, for singular pages, `inc/components.php` reads the curr
 - PHP 8.1+ target — feel free to use `match()`, typed properties, etc. where they genuinely simplify things (see `hero.php`'s alignment-to-class mapping). Don't reach for enums/readonly-heavy OOP in a theme this size just because the PHP version allows it.
 - **Never use `@apply` in CSS files** — it's slower than plain CSS (Tailwind still has to resolve and expand every referenced utility at build time) and this theme's component `.css` files should stay minimal by design anyway (see "Adding a new component" above — utility classes belong in markup). When a component's `.css` file needs an actual design-token value, reference the real CSS custom property directly — `color: var(--color-primary);`, `font-size: var(--text-lg);`, `margin-top: calc(var(--spacing) * 4);` — never `@apply text-primary;`. Because these are plain custom properties (not a build-time-only construct), component `.css` files no longer need `@reference "../../assets/css/app.css";` either — that directive only exists to enable `@apply`/`theme()`, so drop it unless a file genuinely needs the `theme()` function for something `var()` can't express.
 
+## Site options — `inc/options.php`
+
+The theme has one ACF Options Page (`Theme Options` in wp-admin, menu slug `tempo-theme-options`) for site-specific content that isn't appropriate as a code-level token — currently the footer's logo, social links, address/phone/email, and an optional copyright override. Fields are declared in PHP via `acf_add_local_field_group()` on `acf/init`, the exact same pattern as component field groups (group key `group_tempo_options`, field keys `field_tempo_options_*`) — no Local JSON here either.
+
+Always read options-page values through the `tempo_option( string $field, $default = '' )` helper, never `get_field( $field, 'option' )` directly — it returns `$default` both when ACF isn't active and when the field is genuinely empty, so call sites don't need their own `function_exists()` guards. This is the reference pattern for any future site-specific admin content (a phone number, a banner announcement, whatever) — add a field to this same group rather than inventing a second options page.
+
+**This is different from colors/branding**, which deliberately stay code-level in `tokens.css` (see above) — that decision hasn't changed. Options-page content is for things that are genuinely per-instance data (an address, a phone number), not design tokens a developer sets once per client fork.
+
+Social link icons live in `inc/icons.php`: `tempo_get_social_platforms()` is the single source of truth for supported platform slugs/labels (reused by both the ACF select field's choices and the accessible link labels — can't drift apart), and `tempo_get_social_icon( string $platform ): string` returns trusted inline SVG (`fill="currentColor"`, so icons inherit whatever `text-*-fill` color is active in their scope — see "Theme scopes" above). To add a new platform: add it to `tempo_get_social_platforms()` and a new `match()` arm in `tempo_get_social_icon()`.
+
 ## Data-schema warning
 
 Once a client site has real content, a component's `fields.php` sub-field **names** (not just keys) are effectively part of that site's database schema — ACF stores flexible-content row values keyed by field name. Renaming a sub-field's `name` after content exists means existing rows silently stop resolving (not a fatal error — the value is just gone). If a field genuinely needs renaming on a site with content, that requires a data migration, not just an edit to `fields.php`.
 
+The same risk applies to `register_nav_menus()` location keys in `inc/setup.php` (currently `primary`, `footer_1`, `footer_2`): WordPress stores menu-to-location assignments keyed by that slug, so renaming one on a site that already has a menu assigned silently unassigns it — the menu itself survives, it just needs re-assigning in Appearance → Menus.
+
 ## What's deliberately out of scope (v1)
 
-- No ACF options page / admin-editable branding — colors are a code-level, developer-edited file by design (see above).
+- No admin-editable brand colors — colors are a code-level, developer-edited file by design (see "Color tokens" above). This is unrelated to the Theme Options page, which exists for site-specific content, not design tokens.
 - No WooCommerce, no blog archive/category/tag template polish — this is a marketing-site core (front page, page, single, search, 404).
 - No SEO meta tag output — the theme adds `add_theme_support('title-tag')` and otherwise defers entirely to whatever SEO plugin (Yoast/RankMath) the client site installs.
 - No license-key/update-server infrastructure — this theme is distributed fork-per-client, not as a centrally-updated product.
