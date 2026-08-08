@@ -35,6 +35,20 @@ There is no other step. No array to append to, no manual enqueue call to add —
 
 `assets/css/tokens.css` is a single Tailwind v4 `@theme` block. Every variable in it becomes both a real CSS custom property (`var(--color-primary)`) and a Tailwind utility class (`bg-primary`, `text-primary`, `border-primary`, `ring-primary`, ...). **Reskinning a client fork of this theme is editing this one file** — change the hex values, keep the variable *names* stable, because every component's markup references the semantic names (`primary`, `background`, `muted`, ...), not literal colors. Never hardcode a hex color in a component template or CSS file — use the token-backed utility classes.
 
+## Theme scopes — light/dark/accent sections
+
+`assets/css/theme-scopes.css` (imported by `app.css`) adds a second, *scoped* layer on top of the base tokens: `--color-background-fill`, `--color-foreground-fill`, `--color-muted-fill`, `--color-muted-foreground-fill`, `--color-border-fill` — with matching utilities `bg-background-fill`, `text-foreground-fill`, `bg-muted-fill`, `text-muted-foreground-fill`, `border-border-fill`.
+
+Use these instead of the raw `bg-background`/`text-foreground`/etc. tokens for anything inside a component that should adapt to context. Wrap the component's root element in one of three classes to set that context:
+
+- **`.theme-light`** — the default look (also what unscoped content gets automatically).
+- **`.theme-dark`** — inverted surface (dark background, light text), derived from the same base tokens via `color-mix()`, not a separate hand-picked palette.
+- **`.theme-accent`** — surface built from the site's `--color-accent`, for sections that are neither strictly light nor dark but want to use the brand accent as their background.
+
+These are plain CSS custom property overrides, so they cascade normally — nesting one scope inside another (e.g. a `.theme-light` card inside a `.theme-dark` section) just works with no JS. Only *-fill (the neutral surface roles) are scoped this way; brand colors (`primary`, `secondary`, `accent` from `tokens.css`) intentionally are not — a primary button should stay the same brand color regardless of which scope it's sitting in.
+
+Tailwind only generates a utility class if it's actually used somewhere in a scanned source file (JIT-style), so `bg-background-fill` etc. won't appear in compiled CSS until a component template actually uses it — that's expected, not a bug.
+
 ## Asset system — dev vs. production
 
 `inc/vite.php` is the single choke point both the global bundle (`inc/enqueue.php`) and per-component conditional enqueuing (`inc/components.php`) flow through:
