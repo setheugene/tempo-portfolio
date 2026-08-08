@@ -1,0 +1,92 @@
+/**
+ * Site container system.
+ *
+ * .tempo-container is a grid-based "bleed" container: its outer two
+ * tracks are 1fr (the gutter), the center track is capped at
+ * --container-size. Direct children default into the center track;
+ * give a direct child .tempo-bleed to let it span full width instead
+ * (e.g. a full-bleed background image inside an otherwise-contained
+ * section). Only *direct* children of .tempo-container are grid items,
+ * so nested content is automatically contained without any extra work.
+ *
+ * This is the theme's structural/page-chrome width (header, footer,
+ * section edges) — it's deliberately wide. Body text (blog posts,
+ * text-block content) uses its own narrower max-w-2xl/3xl/5xl for
+ * readability; that's a separate concern from page structure and
+ * intentionally isn't unified into this system.
+ *
+ * The breakpoints below intentionally repeat the --breakpoint-* values
+ * declared in the @theme block: CSS custom properties can't be
+ * referenced inside @media conditions, so there's no way to derive one
+ * from the other. If you change a breakpoint, update both.
+ */
+
+@theme {
+	/* Overrides Tailwind's default 2xl (1536px) — 1440px is a far more
+	   common real-world laptop/monitor width. */
+	--breakpoint-2xl: 90rem;
+	/* New tier beyond Tailwind's default scale, for large desktop
+	   displays (e.g. 16" MacBook Pro logical resolution). */
+	--breakpoint-3xl: 108rem;
+}
+
+:root {
+	--container-size: calc(100% - 64px);
+}
+
+@media (min-width: 40rem) {
+	/* sm / 640px */
+	:root {
+		--container-size: 576px;
+	}
+}
+
+@media (min-width: 48rem) {
+	/* md / 768px */
+	:root {
+		--container-size: 704px;
+	}
+}
+
+@media (min-width: 64rem) {
+	/* lg / 1024px */
+	:root {
+		--container-size: 924px;
+	}
+}
+
+@media (min-width: 80rem) {
+	/* xl / 1280px */
+	:root {
+		--container-size: 1179px;
+	}
+}
+
+@media (min-width: 90rem) {
+	/* 2xl / 1440px */
+	:root {
+		--container-size: 1340px;
+	}
+}
+
+@media (min-width: 108rem) {
+	/* 3xl / 1728px */
+	:root {
+		--container-size: 1630px;
+	}
+}
+
+@layer components {
+	.tempo-container {
+		display: grid;
+		grid-template-columns: 1fr minmax(0, var(--container-size)) 1fr;
+	}
+
+	.tempo-container > * {
+		grid-column: 2;
+	}
+
+	.tempo-container > .tempo-bleed {
+		grid-column: 1 / -1;
+	}
+}

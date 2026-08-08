@@ -48,6 +48,15 @@ Commands:
 - `npm run build` — production build; must be run before shipping (re-scans `components/` fresh each time, so nothing manual needs updating).
 - `npm run make:component -- <slug>` — scaffold a new component (see above).
 
+## Container system — two widths, on purpose
+
+Don't hand-roll `mx-auto max-w-* px-4` for page chrome. `assets/css/container.css` (imported by `app.css`) defines the theme's structural width system:
+
+- **`.tempo-container`** — a grid-based "bleed" container for page chrome (header, footer, section edges): `1fr minmax(0, var(--container-size)) 1fr`, where `--container-size` steps up at each breakpoint (capping at 1630px on very large screens — see the file for the exact schedule). Direct children default into the centered middle track. Give a direct child **`.tempo-bleed`** to let it span full width instead (e.g. a full-bleed image inside an otherwise-contained section). Only *direct* children are grid items — nested content is automatically contained, no extra work needed.
+- This is deliberately a **second, wider** system alongside the existing narrower `max-w-2xl` / `max-w-3xl` / `max-w-5xl` reading-width pattern already used for body text (blog posts, Text Block content, Hero's headline/subhead column). Keep that distinction: page structure vs. reading width are different concerns. Don't collapse blog post text or Hero copy into `.tempo-container` — it's much wider than a good reading line length.
+- Since `.tempo-container` sets `display: grid` on itself, anything that also needs `flex`/`flex-col` for its internal layout needs one extra nested wrapper div (see `header.php`/`footer.php` for the pattern: outer div is `.tempo-container`, inner div carries the `flex items-center justify-between` classes).
+- Breakpoints: `sm`/`md`/`lg`/`xl` (640/768/1024/1280) match Tailwind's defaults unchanged. `2xl` is overridden to 1440px (from Tailwind's default 1536px) and a new `3xl` tier is added at 1728px, both declared in `container.css`'s own `@theme` block — this changes what `2xl:`/`3xl:` utility prefixes mean theme-wide, not just inside the container system. If you ever change a breakpoint, you must update it in **two** places in `container.css`: the `@theme` block and the matching `@media` rule for `--container-size` — CSS custom properties can't be referenced inside `@media` conditions, so this one spot can't be made DRY.
+
 ## Conditional enqueue mechanism
 
 On `wp_enqueue_scripts`, for singular pages, `inc/components.php` reads the current post's flexible-content field **raw** (`get_field('page_components', $id, false)` — cheaper than the formatted version, safe outside the loop), collects the distinct `acf_fc_layout` values actually present, and enqueues only those components' CSS/JS. The global bundle (`assets/css/app.css` + `assets/js/app.js`, handle `tempo-app`) loads on every page regardless — that's where the color tokens, Tailwind base/reset, and site-wide chrome behavior (e.g. the nav toggle) live. Component-scoped assets declare `tempo-app` as a style dependency so they can rely on it.

@@ -20,32 +20,34 @@
 </a>
 
 <header class="site-header border-b border-border">
-	<div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="text-lg font-bold text-foreground no-underline">
-			<?php bloginfo( 'name' ); ?>
-		</a>
+	<div class="tempo-container py-4">
+		<div class="flex items-center justify-between">
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="text-lg font-bold text-foreground no-underline">
+				<?php bloginfo( 'name' ); ?>
+			</a>
 
-		<button
-			type="button"
-			data-nav-toggle
-			aria-expanded="false"
-			aria-controls="primary-menu"
-			class="rounded-md border border-border px-3 py-2 text-sm font-medium md:hidden"
-		>
-			<?php esc_html_e( 'Menu', 'tempo' ); ?>
-		</button>
+			<button
+				type="button"
+				data-nav-toggle
+				aria-expanded="false"
+				aria-controls="primary-menu"
+				class="rounded-md border border-border px-3 py-2 text-sm font-medium md:hidden"
+			>
+				<?php esc_html_e( 'Menu', 'tempo' ); ?>
+			</button>
 
-		<nav id="primary-menu" data-nav data-state="closed" aria-label="<?php esc_attr_e( 'Primary', 'tempo' ); ?>" class="hidden data-[state=open]:block md:block">
-			<?php
-			wp_nav_menu(
-				array(
-					'theme_location' => 'primary',
-					'container'      => false,
-					'menu_class'     => 'flex gap-6 text-sm font-medium',
-					'fallback_cb'    => false,
-				)
-			);
-			?>
-		</nav>
+			<nav id="primary-menu" data-nav data-state="closed" aria-label="<?php esc_attr_e( 'Primary', 'tempo' ); ?>" class="hidden data-[state=open]:block md:block">
+				<?php
+				wp_nav_menu(
+					array(
+						'theme_location' => 'primary',
+						'container'      => false,
+						'menu_class'     => 'flex gap-6 text-sm font-medium',
+						'fallback_cb'    => false,
+					)
+				);
+				?>
+			</nav>
+		</div>
 	</div>
 </header>
