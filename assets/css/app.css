@@ -5,11 +5,13 @@
 
 @layer base {
 	body {
-		@apply bg-background text-foreground font-sans;
+		background-color: var(--color-background);
+		color: var(--color-foreground);
+		font-family: var(--font-sans);
 	}
 
 	a {
-		@apply text-primary;
+		color: var(--color-primary);
 	}
 }
 
@@ -22,30 +24,53 @@
 	 * post content need it.
 	 */
 	.tempo-prose :where(h2) {
-		@apply mt-10 mb-4 text-3xl font-bold;
+		margin-top: calc(var(--spacing) * 10);
+		margin-bottom: calc(var(--spacing) * 4);
+		font-size: var(--text-3xl);
+		line-height: var(--text-3xl--line-height);
+		font-weight: var(--font-weight-bold);
 	}
 
 	.tempo-prose :where(h3) {
-		@apply mt-8 mb-3 text-2xl font-semibold;
+		margin-top: calc(var(--spacing) * 8);
+		margin-bottom: calc(var(--spacing) * 3);
+		font-size: var(--text-2xl);
+		line-height: var(--text-2xl--line-height);
+		font-weight: var(--font-weight-semibold);
 	}
 
 	.tempo-prose :where(p) {
-		@apply mb-4 text-base leading-relaxed;
+		margin-bottom: calc(var(--spacing) * 4);
+		font-size: var(--text-base);
+		line-height: var(--leading-relaxed);
 	}
 
 	.tempo-prose :where(ul, ol) {
-		@apply mb-4 space-y-1 pl-6;
+		margin-bottom: calc(var(--spacing) * 4);
+		padding-left: calc(var(--spacing) * 6);
+	}
+
+	.tempo-prose :where(ul, ol) > :not(:last-child) {
+		margin-block-end: var(--spacing);
 	}
 
 	.tempo-prose :where(ul) {
-		@apply list-disc;
+		list-style-type: disc;
 	}
 
 	.tempo-prose :where(ol) {
-		@apply list-decimal;
+		list-style-type: decimal;
 	}
 
 	.tempo-prose :where(a) {
-		@apply text-primary underline underline-offset-2 hover:no-underline;
+		color: var(--color-primary);
+		text-decoration-line: underline;
+		text-underline-offset: 2px;
+	}
+
+	@media (hover: hover) {
+		.tempo-prose :where(a):hover {
+			text-decoration-line: none;
+		}
 	}
 }

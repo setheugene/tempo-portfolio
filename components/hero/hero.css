@@ -2,7 +2,6 @@
  * Scoped CSS for the Hero component. Only holds what Tailwind
  * utilities can't express — here, a fade-in keyframe.
  */
-@reference "../../assets/css/app.css";
 
 @keyframes tempo-hero-fade-in {
 	from {
