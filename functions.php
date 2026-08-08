@@ -20,6 +20,7 @@ foreach (
 		'inc/acf.php',
 		'inc/icons.php',
 		'inc/options.php',
+		'inc/navigation.php',
 		'inc/components.php',
 		'inc/enqueue.php',
 		'inc/template-tags.php',

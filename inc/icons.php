@@ -51,3 +51,23 @@ function tempo_get_social_icon( string $platform ): string {
 		default     => '',
 	};
 }
+
+/**
+ * Inline SVG UI (chrome) icons — hamburger/close/chevron. Deliberately
+ * separate from tempo_get_social_icon(): these are stroke-based line
+ * icons (not solid glyphs), so they share the currentColor convention
+ * but not a single match() arm list.
+ *
+ * @param string $name One of 'menu', 'close', 'chevron-down'.
+ * @return string Raw <svg>...</svg> markup, or '' if unrecognized.
+ */
+function tempo_get_ui_icon( string $name ): string {
+	$attrs = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"';
+
+	return match ( $name ) {
+		'menu'         => "<svg $attrs><line x1=\"3\" y1=\"6\" x2=\"21\" y2=\"6\"/><line x1=\"3\" y1=\"12\" x2=\"21\" y2=\"12\"/><line x1=\"3\" y1=\"18\" x2=\"21\" y2=\"18\"/></svg>",
+		'close'        => "<svg $attrs><line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"18\"/><line x1=\"18\" y1=\"6\" x2=\"6\" y2=\"18\"/></svg>",
+		'chevron-down' => "<svg $attrs><polyline points=\"6 9 12 15 18 9\"/></svg>",
+		default        => '',
+	};
+}

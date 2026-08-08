@@ -36,11 +36,9 @@ add_action(
 				'title'    => __( 'Theme Options', 'tempo' ),
 				'fields'   => array(
 					array(
-						'key'           => 'field_tempo_options_footer_logo',
-						'name'          => 'footer_logo',
-						'label'         => __( 'Footer Logo', 'tempo' ),
-						'type'          => 'image',
-						'return_format' => 'id',
+						'key'   => 'field_tempo_options_tab_information',
+						'label' => __( 'Information', 'tempo' ),
+						'type'  => 'tab',
 					),
 					array(
 						'key'          => 'field_tempo_options_social_links',
@@ -85,12 +83,39 @@ add_action(
 						'label' => __( 'Email', 'tempo' ),
 						'type'  => 'email',
 					),
+
+					array(
+						'key'   => 'field_tempo_options_tab_footer',
+						'label' => __( 'Footer', 'tempo' ),
+						'type'  => 'tab',
+					),
+					array(
+						'key'           => 'field_tempo_options_footer_logo',
+						'name'          => 'footer_logo',
+						'label'         => __( 'Footer Logo', 'tempo' ),
+						'type'          => 'image',
+						'return_format' => 'id',
+					),
 					array(
 						'key'          => 'field_tempo_options_copyright_override',
 						'name'         => 'copyright_override',
 						'label'        => __( 'Copyright Text Override', 'tempo' ),
 						'type'         => 'text',
 						'instructions' => __( 'Leave blank to auto-generate "© [year] [Site Name]. All rights reserved."', 'tempo' ),
+					),
+
+					array(
+						'key'   => 'field_tempo_options_tab_navigation',
+						'label' => __( 'Navigation', 'tempo' ),
+						'type'  => 'tab',
+					),
+					array(
+						'key'           => 'field_tempo_options_nav_logo',
+						'name'          => 'nav_logo',
+						'label'         => __( 'Nav Logo', 'tempo' ),
+						'type'          => 'image',
+						'return_format' => 'id',
+						'instructions'  => __( "Shown in the header's top row. Falls back to the site name as text if empty, same as Footer Logo. This tab is intentionally sparse for now — a home for future nav-related site settings.", 'tempo' ),
 					),
 				),
 				'location' => array(

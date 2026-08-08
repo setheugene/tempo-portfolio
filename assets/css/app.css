@@ -2,6 +2,8 @@
 @import './tokens.css';
 @import './container.css';
 @import './theme-scopes.css';
+@import './buttons.css';
+@import './navigation.css';
 
 @layer base {
 	body {

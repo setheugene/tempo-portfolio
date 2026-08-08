@@ -50,10 +50,7 @@ $align_classes = match ( $alignment ) {
 		<?php endif; ?>
 
 		<?php if ( $cta_text && $cta_url ) : ?>
-			<a
-				href="<?php echo esc_url( $cta_url ); ?>"
-				class="mt-8 inline-block rounded-md bg-primary px-6 py-3 font-semibold text-primary-foreground"
-			>
+			<a href="<?php echo esc_url( $cta_url ); ?>" class="tempo-btn tempo-btn-primary mt-8">
 				<?php echo esc_html( $cta_text ); ?>
 			</a>
 		<?php endif; ?>

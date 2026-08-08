@@ -1,0 +1,79 @@
+/**
+ * Dropdown/mega-panel positioning and layout that Tailwind utilities
+ * alone can't express. Open/close state is plain JS toggling the
+ * `hidden` attribute (see assets/js/navigation.js) — no [data-state]
+ * CSS selectors needed here.
+ */
+
+@layer components {
+	/*
+	 * Only positioned when it holds a simple dropdown, not a mega panel
+	 * — a mega panel needs position: absolute to resolve against
+	 * .tempo-nav-row (the full-width row below), not this narrow <li>.
+	 * If .tempo-nav-item were unconditionally position: relative, it
+	 * would become the nearest positioned ancestor for a nested
+	 * .tempo-nav-mega too, collapsing it to the trigger's own width.
+	 */
+	.tempo-nav-item:has(.tempo-nav-dropdown) {
+		position: relative;
+	}
+
+	/* Simple dropdown: absolutely positioned under its own <li>. */
+	.tempo-nav-dropdown {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		z-index: 40;
+		margin-top: calc(var(--spacing) * 2);
+		min-width: 14rem;
+		border-radius: var(--radius-md);
+		box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.25);
+	}
+
+	/*
+	 * Mega panel needs to span the full row width, not just
+	 * .tempo-container's centered track, and needs position: absolute
+	 * to "lower" over page content without pushing the header taller —
+	 * which takes it out of grid flow entirely, making .tempo-bleed
+	 * (container.css) inert here. So .tempo-nav-row (the accent row's
+	 * own full-width wrapper, one level above .tempo-container) gets
+	 * position: relative, and .tempo-nav-mega positions itself
+	 * edge-to-edge against *that*, then nests its own fresh
+	 * .tempo-container inside itself (see
+	 * inc/navigation.php's tempo_render_mega_panel()) so its column
+	 * content still aligns to the site's normal content width.
+	 */
+	.tempo-nav-row {
+		position: relative;
+	}
+
+	.tempo-nav-mega {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		z-index: 40;
+		box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.3);
+	}
+
+	.tempo-nav-mega-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: calc(var(--spacing) * 10);
+	}
+
+	.tempo-nav-mega-cta img {
+		display: block;
+	}
+
+	/* Chevron rotation for open triggers/accordions. */
+	[data-nav-accordion-trigger] svg,
+	[data-nav-trigger] svg {
+		transition: transform 150ms ease;
+	}
+
+	[data-nav-accordion-trigger][aria-expanded='true'] svg,
+	[data-nav-trigger][aria-expanded='true'] svg {
+		transform: rotate(180deg);
+	}
+}
