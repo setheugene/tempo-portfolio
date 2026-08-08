@@ -1,0 +1,10 @@
+/**
+ * Scoped CSS for the Text Block component.
+ *
+ * This component's WYSIWYG typography is styled by the shared
+ * .tempo-prose class in assets/css/app.css (it's also needed by
+ * single.php for blog post content, so it lives in the global bundle
+ * rather than here). This file stays mostly empty — not every
+ * component needs its own CSS.
+ */
+@reference "../../assets/css/app.css";

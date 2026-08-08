@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+	body {
+		@apply bg-background text-foreground font-sans;
+	}
+
+	a {
+		@apply text-primary;
+	}
+}
+
+@layer components {
+	/**
+	 * Shared typography for arbitrary editor-authored HTML (WYSIWYG
+	 * fields, post content) that can't have Tailwind classes
+	 * hand-placed on it. Lives in the global bundle (not a component's
+	 * scoped CSS) because both the Text Block component and single.php
+	 * post content need it.
+	 */
+	.tempo-prose :where(h2) {
+		@apply mt-10 mb-4 text-3xl font-bold;
+	}
+
+	.tempo-prose :where(h3) {
+		@apply mt-8 mb-3 text-2xl font-semibold;
+	}
+
+	.tempo-prose :where(p) {
+		@apply mb-4 text-base leading-relaxed;
+	}
+
+	.tempo-prose :where(ul, ol) {
+		@apply mb-4 space-y-1 pl-6;
+	}
+
+	.tempo-prose :where(ul) {
+		@apply list-disc;
+	}
+
+	.tempo-prose :where(ol) {
+		@apply list-decimal;
+	}
+
+	.tempo-prose :where(a) {
+		@apply text-primary underline underline-offset-2 hover:no-underline;
+	}
+}

@@ -1,0 +1,17 @@
+/*
+Theme Name: Tempo
+Theme URI: https://example.com/tempo
+Author: Your Company
+Author URI: https://example.com
+Description: A component-driven starter theme built on Tailwind CSS v4 and ACF Pro flexible content. Pages are assembled from self-contained components (fields.php, template, CSS, JS) auto-discovered by the theme. Rebrand a client site by editing a single color-token file.
+Version: 0.1.0
+Requires at least: 6.4
+Tested up to: 6.7
+Requires PHP: 8.1
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: tempo
+
+This file is required by WordPress for theme metadata only.
+All actual styling is compiled by Tailwind/Vite — see assets/css/app.css.
+*/

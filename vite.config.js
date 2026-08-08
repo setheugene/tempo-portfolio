@@ -1,0 +1,84 @@
+import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+
+/**
+ * Discover components/<slug>/<slug>.{css,js} by folder convention.
+ * This is the same convention inc/components.php uses on the PHP
+ * side, so the build and the WordPress loader can never drift apart —
+ * a new component folder is picked up here automatically.
+ */
+function getComponentEntries() {
+	const componentsDir = path.join(root, 'components');
+	if (!fs.existsSync(componentsDir)) return [];
+
+	const entries = [];
+	for (const slug of fs.readdirSync(componentsDir)) {
+		const dir = path.join(componentsDir, slug);
+		if (!fs.statSync(dir).isDirectory()) continue;
+
+		for (const ext of ['css', 'js']) {
+			const file = path.join(dir, `${slug}.${ext}`);
+			if (fs.existsSync(file)) entries.push(file);
+		}
+	}
+	return entries;
+}
+
+/**
+ * Writes dist/hot with the dev server URL while `vite` is running, and
+ * removes it on exit. inc/vite.php checks for this file's existence to
+ * decide whether to point enqueued assets at the dev server (with HMR)
+ * or at the built, hashed files in dist/ via the manifest.
+ */
+function hotFilePlugin() {
+	const hotFile = path.join(root, 'dist/hot');
+
+	return {
+		name: 'tempo-hot-file',
+		configureServer(server) {
+			const url = 'http://localhost:5173';
+			fs.mkdirSync(path.dirname(hotFile), { recursive: true });
+			fs.writeFileSync(hotFile, url);
+
+			const cleanup = () => {
+				try {
+					fs.rmSync(hotFile);
+				} catch {
+					// already gone — nothing to do.
+				}
+				process.exit();
+			};
+
+			process.on('SIGINT', cleanup);
+			process.on('SIGTERM', cleanup);
+			server.httpServer?.once('close', cleanup);
+		},
+	};
+}
+
+export default defineConfig({
+	plugins: [tailwindcss(), hotFilePlugin()],
+	build: {
+		manifest: true,
+		outDir: 'dist',
+		emptyOutDir: true,
+		rollupOptions: {
+			input: [
+				path.join(root, 'assets/js/app.js'),
+				path.join(root, 'assets/css/app.css'),
+				...getComponentEntries(),
+			],
+		},
+	},
+	server: {
+		host: 'localhost',
+		port: 5173,
+		strictPort: true,
+		cors: true,
+	},
+});

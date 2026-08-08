@@ -1,0 +1,43 @@
+/**
+ * Tempo design tokens.
+ *
+ * This is the ONE file to edit when reskinning a client fork of this
+ * theme. Every variable below becomes both a real CSS custom property
+ * (usable as var(--color-primary) anywhere) AND a Tailwind utility
+ * class (bg-primary, text-primary, border-primary, ring-primary, ...)
+ * because it lives inside Tailwind v4's @theme block.
+ *
+ * Keep the variable *names* stable across projects — components rely
+ * on these semantic names (primary, background, muted, ...), not on
+ * specific hex values. Only change the values here.
+ */
+
+@theme {
+	--color-primary: #1d4ed8;
+	--color-primary-foreground: #ffffff;
+
+	--color-secondary: #64748b;
+	--color-secondary-foreground: #ffffff;
+
+	--color-accent: #f59e0b;
+	--color-accent-foreground: #1c1917;
+
+	--color-background: #ffffff;
+	--color-foreground: #0f172a;
+
+	--color-muted: #f1f5f9;
+	--color-muted-foreground: #475569;
+
+	--color-border: #e2e8f0;
+
+	--color-success: #16a34a;
+	--color-warning: #d97706;
+	--color-danger: #dc2626;
+
+	--font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+	--font-serif: 'Source Serif 4', ui-serif, Georgia, serif;
+
+	--radius-sm: 0.25rem;
+	--radius-md: 0.5rem;
+	--radius-lg: 1rem;
+}

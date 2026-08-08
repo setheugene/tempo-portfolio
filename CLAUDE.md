@@ -1,0 +1,74 @@
+# Tempo — Claude Code guide
+
+Tempo is a component-driven WordPress starter theme. Pages are assembled entirely from a single ACF Flexible Content field; each "component" (Hero, Text Block, etc.) is a self-contained folder with exactly four files. Styling is Tailwind CSS v4, built with Vite. This theme gets forked per client site and sold, so code quality matters — this is not a throwaway prototype.
+
+Read this whole file before making changes. It exists so you don't have to re-derive the architecture each session.
+
+## Mental model
+
+```
+components/<slug>/
+  fields.php     ACF flexible-content layout definition (PHP array, returned)
+  <slug>.php     Render template — runs inside the flexible-content loop
+  <slug>.css     Scoped styles (only what Tailwind utilities can't express)
+  <slug>.js      Scoped behavior (progressive enhancement only)
+```
+
+A folder becomes a live, selectable component **the instant** it has a valid `fields.php` + `<slug>.php` — there is no central registry file to edit. `inc/components.php` discovers every `components/*/` folder at runtime (`tempo_get_registered_components()`) and registers one ACF flexible-content layout per folder on `acf/init`. `vite.config.js` discovers the same folders independently (via the same `<slug>/<slug>.{css,js}` naming convention) so the build and the PHP loader can never drift apart.
+
+Only the CSS/JS of components actually *used on the current page* get enqueued (see "Conditional enqueue" below) — never a bundle for every component the theme happens to contain.
+
+## Adding a new component — the checklist
+
+1. `npm run make:component -- <slug>` (e.g. `npm run make:component -- testimonial-slider`). This stamps out the four files in `components/<slug>/` from `templates/scaffold/*.tpl`, with `_draft => true` already set in `fields.php`.
+2. Edit `fields.php`: define the real ACF sub-fields. Prefix every sub-field key `field_tempo_<slug>_<field_name>` (already done for the stub field — follow the same pattern for new ones) to avoid key collisions with other components.
+3. Build the markup in `<slug>.php` using `get_sub_field()` / `the_sub_field()`. **Always escape output** — `esc_html()`, `esc_url()`, `esc_attr()`. Style with Tailwind utility classes directly in the markup; that should cover the large majority of styling needs.
+4. Only add to `<slug>.css` what utility classes genuinely can't express — keyframe animations, or `:where()`-scoped rules for markup you don't control (e.g. WYSIWYG output — see `.tempo-prose` in `assets/css/app.css` for the existing pattern, don't duplicate it per-component). Start the file with `@reference "../../assets/css/app.css";` so `@apply`/`theme()` work without re-emitting Tailwind's base layer into the component's bundle.
+5. Only add real behavior to `<slug>.js` — delete it if the component ends up needing none. Guard any DOM query with `document.querySelectorAll('[data-component="<slug>"]')` matching the `data-component` attribute on the component's root element (see `hero.js` for the pattern, including a `prefers-reduced-motion` check where relevant).
+6. Run `npm run dev`, then reload `wp-admin` once — ACF local field groups are evaluated on `acf/init`, so the new layout won't appear in the "Add Component" picker until the next admin page load.
+7. When the component is ready to be client-visible, **remove `'_draft' => true` from `fields.php`**. Until then it's built but hidden from the picker — safe to leave mid-build across sessions.
+8. Run `npm run build` before shipping/committing.
+
+There is no other step. No array to append to, no manual enqueue call to add — folder convention is the only registration mechanism.
+
+## Color tokens — the one file to edit per client site
+
+`assets/css/tokens.css` is a single Tailwind v4 `@theme` block. Every variable in it becomes both a real CSS custom property (`var(--color-primary)`) and a Tailwind utility class (`bg-primary`, `text-primary`, `border-primary`, `ring-primary`, ...). **Reskinning a client fork of this theme is editing this one file** — change the hex values, keep the variable *names* stable, because every component's markup references the semantic names (`primary`, `background`, `muted`, ...), not literal colors. Never hardcode a hex color in a component template or CSS file — use the token-backed utility classes.
+
+## Asset system — dev vs. production
+
+`inc/vite.php` is the single choke point both the global bundle (`inc/enqueue.php`) and per-component conditional enqueuing (`inc/components.php`) flow through:
+
+- `tempo_vite_is_dev()` — true when `dist/hot` exists (written by `vite` while the dev server is running, removed on exit).
+- **Dev**: `tempo_vite_enqueue_style()`/`tempo_vite_enqueue_script()` point straight at `http://localhost:5173/<entry-path>`, and `@vite/client` is injected in `wp_head` for HMR.
+- **Prod**: they resolve the hashed output filename from `dist/.vite/manifest.json`, keyed by the same relative entry path (e.g. `components/hero/hero.css`).
+
+Commands:
+- `npm run dev` — start the Vite dev server (HMR, no restart needed for new components — Vite transforms on demand).
+- `npm run build` — production build; must be run before shipping (re-scans `components/` fresh each time, so nothing manual needs updating).
+- `npm run make:component -- <slug>` — scaffold a new component (see above).
+
+## Conditional enqueue mechanism
+
+On `wp_enqueue_scripts`, for singular pages, `inc/components.php` reads the current post's flexible-content field **raw** (`get_field('page_components', $id, false)` — cheaper than the formatted version, safe outside the loop), collects the distinct `acf_fc_layout` values actually present, and enqueues only those components' CSS/JS. The global bundle (`assets/css/app.css` + `assets/js/app.js`, handle `tempo-app`) loads on every page regardless — that's where the color tokens, Tailwind base/reset, and site-wide chrome behavior (e.g. the nav toggle) live. Component-scoped assets declare `tempo-app` as a style dependency so they can rely on it.
+
+## Coding standards
+
+- Procedural functions, prefixed `tempo_`. No namespacing/PSR-4 — deliberate, keep it simple.
+- WordPress Coding Standards via `composer exec phpcs` (`phpcs.xml.dist`, WordPress-Extra ruleset). Run it before committing.
+- Escape all dynamic output. No raw `echo $field` — see any existing component's render file for the pattern.
+- **ACF fields are PHP-only.** Never turn on ACF's "Local JSON" sync or export field groups through the UI — `fields.php` files are the single source of truth, they live in version control, and code review sees every field change.
+- PHP 8.1+ target — feel free to use `match()`, typed properties, etc. where they genuinely simplify things (see `hero.php`'s alignment-to-class mapping). Don't reach for enums/readonly-heavy OOP in a theme this size just because the PHP version allows it.
+
+## Data-schema warning
+
+Once a client site has real content, a component's `fields.php` sub-field **names** (not just keys) are effectively part of that site's database schema — ACF stores flexible-content row values keyed by field name. Renaming a sub-field's `name` after content exists means existing rows silently stop resolving (not a fatal error — the value is just gone). If a field genuinely needs renaming on a site with content, that requires a data migration, not just an edit to `fields.php`.
+
+## What's deliberately out of scope (v1)
+
+- No ACF options page / admin-editable branding — colors are a code-level, developer-edited file by design (see above).
+- No WooCommerce, no blog archive/category/tag template polish — this is a marketing-site core (front page, page, single, search, 404).
+- No SEO meta tag output — the theme adds `add_theme_support('title-tag')` and otherwise defers entirely to whatever SEO plugin (Yoast/RankMath) the client site installs.
+- No license-key/update-server infrastructure — this theme is distributed fork-per-client, not as a centrally-updated product.
+
+If a task seems to require touching one of these areas, check with the person you're working with before building it — it may be an intentional v2 decision, not an oversight.
