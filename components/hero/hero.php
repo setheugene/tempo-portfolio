@@ -32,7 +32,6 @@ $align_classes = match ( $alignment ) {
 			false,
 			array(
 				'class'         => 'absolute inset-0 -z-10 h-full w-full object-cover',
-				'data-hero-bg'  => '',
 				'alt'           => '',
 				'loading'       => 'eager',
 				'fetchpriority' => 'high',
