@@ -1,38 +1,53 @@
 /**
  * Tempo design tokens.
  *
- * This is the ONE file to edit when reskinning a client fork of this
- * theme. Every variable below becomes both a real CSS custom property
+ * Every variable below becomes both a real CSS custom property
  * (usable as var(--color-primary) anywhere) AND a Tailwind utility
  * class (bg-primary, text-primary, border-primary, ring-primary, ...)
  * because it lives inside Tailwind v4's @theme block.
  *
- * Keep the variable *names* stable across projects — components rely
- * on these semantic names (primary, background, muted, ...), not on
- * specific hex values. Only change the values here.
+ * Values here reference assets/css/primitives.css (the actual hex
+ * codes) rather than hardcoding hex directly — reskinning a client
+ * fork of this theme means editing primitives.css, not this file.
+ * Keep the variable *names* below stable across projects — components
+ * rely on these semantic names (primary, background, muted, ...), not
+ * on which primitive backs them.
+ *
+ * The second half of this file (the `-fill` block) exists purely to
+ * register those names with Tailwind so bg-primary-fill/text-*-fill/
+ * etc. utilities get generated. Its values are a deliberate duplicate
+ * of theme-light.css's mapping — see the "Theme scopes" section of
+ * CLAUDE.md for why that's a duplicate, not a self-reference.
  */
 
 @theme {
-	--color-primary: #1d4ed8;
-	--color-primary-foreground: #ffffff;
+	--color-primary: var(--hex-codes-dark-1);
+	--color-primary-foreground: var(--hex-codes-light-1);
 
-	--color-secondary: #64748b;
-	--color-secondary-foreground: #ffffff;
+	--color-secondary: var(--hex-codes-mid-1);
+	--color-secondary-foreground: var(--hex-codes-white);
 
-	--color-accent: #f59e0b;
-	--color-accent-foreground: #1c1917;
+	--color-accent: var(--hex-codes-accent-1);
+	--color-accent-foreground: var(--hex-codes-white);
 
-	--color-background: #ffffff;
-	--color-foreground: #0f172a;
+	/* Kept separate from --color-primary/--color-accent so a client fork can
+	   pick a hyperlink color that stays visible against every .theme-* surface
+	   a link might land on (light, dark, or accent), independent of whatever
+	   the brand primary/accent happen to be. */
+	--color-hyperlink-static: var(--hex-codes-accent-1);
+	--color-hyperlink-hover: var(--hex-codes-accent-2);
 
-	--color-muted: #f1f5f9;
-	--color-muted-foreground: #475569;
+	--color-background: var(--hex-codes-light-1);
+	--color-foreground: var(--hex-codes-dark-1);
 
-	--color-border: #e2e8f0;
+	--color-muted: var(--hex-codes-light-2);
+	--color-muted-foreground: var(--hex-codes-mid-2);
 
-	--color-success: #16a34a;
-	--color-warning: #d97706;
-	--color-danger: #dc2626;
+	--color-border: var(--hex-codes-light-3);
+
+	--color-success: var(--hex-codes-status-success);
+	--color-warning: var(--hex-codes-status-warning);
+	--color-danger: var(--hex-codes-status-danger);
 
 	--font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
 	--font-serif: 'Source Serif 4', ui-serif, Georgia, serif;
@@ -40,4 +55,26 @@
 	--radius-sm: 0.25rem;
 	--radius-md: 0.5rem;
 	--radius-lg: 1rem;
+
+	/* Tailwind-registration only — same primitive references as
+	   theme-light.css's :root block, so this always agrees with the
+	   light scope's real values (see CLAUDE.md's "Theme scopes"
+	   section for why these two files intentionally duplicate each
+	   other instead of one referencing the other). */
+	--color-primary-fill: var(--hex-codes-dark-1);
+	--color-primary-foreground-fill: var(--hex-codes-light-1);
+	--color-secondary-fill: var(--hex-codes-mid-1);
+	--color-secondary-foreground-fill: var(--hex-codes-white);
+	--color-accent-fill: var(--hex-codes-accent-1);
+	--color-accent-foreground-fill: var(--hex-codes-white);
+	--color-hyperlink-static-fill: var(--hex-codes-accent-1);
+	--color-hyperlink-hover-fill: var(--hex-codes-accent-2);
+	--color-background-fill: var(--hex-codes-light-1);
+	--color-foreground-fill: var(--hex-codes-dark-1);
+	--color-muted-fill: var(--hex-codes-light-2);
+	--color-muted-foreground-fill: var(--hex-codes-mid-2);
+	--color-border-fill: var(--hex-codes-light-3);
+	--color-success-fill: var(--hex-codes-status-success);
+	--color-warning-fill: var(--hex-codes-status-warning);
+	--color-danger-fill: var(--hex-codes-status-danger);
 }

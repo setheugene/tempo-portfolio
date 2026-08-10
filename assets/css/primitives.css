@@ -1,0 +1,32 @@
+/**
+ * Raw hex swatches — the single source of truth for every color used
+ * anywhere in the palette. Reskinning a client fork of this theme means
+ * changing the values below, nothing else.
+ *
+ * Plain custom properties on :root, deliberately NOT wrapped in an
+ * @theme block — if they were, Tailwind would generate real utility
+ * classes straight off these names (bg-hex-codes-white, etc.), letting
+ * markup bypass the semantic layer entirely. Only tokens.css and the
+ * theme-light/theme-dark/theme-accent.css files should reference these;
+ * components and templates should never use --hex-codes-* directly.
+ *
+ * Named by rough visual role + index, not by the hue they currently
+ * hold (no --hex-codes-forest-green) — a re-skin changes hex values
+ * here without ever renaming a variable, so tokens.css and the three
+ * theme-*.css files never need to change to pick up a new palette.
+ */
+
+:root {
+	--hex-codes-dark-1: #1D3A2A;
+	--hex-codes-light-1: #F5F0E8;
+	--hex-codes-light-2: #E8F5E2;
+	--hex-codes-light-3: #C9D8C5;
+	--hex-codes-mid-1: #4F6B5A;
+	--hex-codes-mid-2: #4F6255;
+	--hex-codes-white: #FFFFFF;
+	--hex-codes-accent-1: #D95F2B;
+	--hex-codes-accent-2: #B84A1F;
+	--hex-codes-status-success: #4F7D4A;
+	--hex-codes-status-warning: #C58A32;
+	--hex-codes-status-danger: #B84232;
+}

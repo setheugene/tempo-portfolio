@@ -1,0 +1,32 @@
+/**
+ * Light theme scope — the default look. Content outside any .theme-*
+ * wrapper gets this automatically via the :root selector below, so
+ * nothing needs a class unless it intentionally deviates. Also usable
+ * explicitly as .theme-light to reset back to light when nested inside
+ * .theme-dark or .theme-accent (e.g. a light card in a dark section).
+ *
+ * Every value here references assets/css/primitives.css directly —
+ * this file never reads tokens.css, so it stays fully self-contained.
+ * See theme-scopes docs (CLAUDE.md) for how this relates to tokens.css's
+ * own copy of these same values.
+ */
+
+:root,
+.theme-light {
+	--color-primary-fill: var(--hex-codes-dark-1);
+	--color-primary-foreground-fill: var(--hex-codes-light-1);
+	--color-secondary-fill: var(--hex-codes-mid-1);
+	--color-secondary-foreground-fill: var(--hex-codes-white);
+	--color-accent-fill: var(--hex-codes-accent-1);
+	--color-accent-foreground-fill: var(--hex-codes-white);
+	--color-hyperlink-static-fill: var(--hex-codes-accent-1);
+	--color-hyperlink-hover-fill: var(--hex-codes-accent-2);
+	--color-background-fill: var(--hex-codes-light-1);
+	--color-foreground-fill: var(--hex-codes-dark-1);
+	--color-muted-fill: var(--hex-codes-light-2);
+	--color-muted-foreground-fill: var(--hex-codes-mid-2);
+	--color-border-fill: var(--hex-codes-light-3);
+	--color-success-fill: var(--hex-codes-status-success);
+	--color-warning-fill: var(--hex-codes-status-warning);
+	--color-danger-fill: var(--hex-codes-status-danger);
+}

@@ -38,7 +38,7 @@ $align_classes = match ( $alignment ) {
 			)
 		);
 		?>
-		<div class="absolute inset-0 -z-10 bg-foreground/50"></div>
+		<div class="absolute inset-0 -z-10 bg-black/50"></div>
 	<?php endif; ?>
 
 	<div data-hero-content class="mx-auto flex max-w-3xl flex-col <?php echo esc_attr( $align_classes ); ?> px-6 py-24">

@@ -1,0 +1,27 @@
+/**
+ * Dark theme scope — inverted surface (dark background, light text).
+ * Wrap a component's root element in .theme-dark to opt it in.
+ *
+ * Every value here references assets/css/primitives.css directly, same
+ * as theme-light.css/theme-accent.css — this file never reads
+ * tokens.css, so it stays fully self-contained.
+ */
+
+.theme-dark {
+	--color-primary-fill: var(--hex-codes-dark-1);
+	--color-primary-foreground-fill: var(--hex-codes-light-1);
+	--color-secondary-fill: var(--hex-codes-mid-1);
+	--color-secondary-foreground-fill: var(--hex-codes-white);
+	--color-accent-fill: var(--hex-codes-accent-1);
+	--color-accent-foreground-fill: var(--hex-codes-white);
+	--color-hyperlink-static-fill: var(--hex-codes-white);
+	--color-hyperlink-hover-fill: var(--hex-codes-accent-2);
+	--color-background-fill: var(--hex-codes-dark-1);
+	--color-foreground-fill: var(--hex-codes-light-1);
+	--color-muted-fill: color-mix(in oklab, var(--hex-codes-dark-1) 88%, white);
+	--color-muted-foreground-fill: color-mix(in oklab, var(--hex-codes-light-1) 65%, var(--hex-codes-dark-1));
+	--color-border-fill: color-mix(in oklab, var(--hex-codes-dark-1) 75%, white);
+	--color-success-fill: var(--hex-codes-status-success);
+	--color-warning-fill: var(--hex-codes-status-warning);
+	--color-danger-fill: var(--hex-codes-status-danger);
+}

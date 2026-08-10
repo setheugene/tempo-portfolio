@@ -1,7 +1,11 @@
 @import 'tailwindcss';
+@import './primitives.css';
 @import './tokens.css';
+@import './theme-light.css';
+@import './theme-dark.css';
+@import './theme-accent.css';
 @import './container.css';
-@import './theme-scopes.css';
+@import './layout.css';
 @import './buttons.css';
 @import './navigation.css';
 
@@ -13,7 +17,11 @@
 	}
 
 	a {
-		color: var(--color-primary);
+		color: var(--color-hyperlink-static-fill);
+	}
+
+	a:hover {
+		color: var(--color-hyperlink-hover-fill);
 	}
 }
 
@@ -64,15 +72,56 @@
 		list-style-type: decimal;
 	}
 
-	.tempo-prose :where(a) {
-		color: var(--color-primary);
+	/*
+	 * :not() excludes WYSIWYG "Formats" > Buttons-styled links
+	 * (.tempo-btn-primary/.tempo-btn-ghost/.tempo-link-arrow —
+	 * buttons.css) rather than just relying on source order: both
+	 * this rule and buttons.css's button rules set `color` at the
+	 * same specificity, and buttons.css is imported earlier in this
+	 * file's @import list, so on a tie this rule would otherwise
+	 * always win and silently flatten a styled button back to a
+	 * plain underlined link.
+	 */
+	.tempo-prose :where(a):not(.tempo-btn-primary):not(.tempo-btn-ghost):not(.tempo-link-arrow) {
+		color: var(--color-hyperlink-static-fill);
 		text-decoration-line: underline;
 		text-underline-offset: 2px;
 	}
 
 	@media (hover: hover) {
-		.tempo-prose :where(a):hover {
+		.tempo-prose :where(a):not(.tempo-btn-primary):not(.tempo-btn-ghost):not(.tempo-link-arrow):hover {
+			color: var(--color-hyperlink-hover-fill);
 			text-decoration-line: none;
 		}
+	}
+
+	/*
+	 * WYSIWYG "Formats" > Colors options (inc/editor.php,
+	 * assets/js/admin/tinymce-formats.js). -fill tokens, not the flat
+	 * ones, so colored text stays correct if a Text Block ever sits
+	 * inside a .theme-dark/.theme-accent section.
+	 */
+	.tempo-prose :where(.tempo-text-primary) {
+		color: var(--color-primary-fill);
+	}
+
+	.tempo-prose :where(.tempo-text-secondary) {
+		color: var(--color-secondary-fill);
+	}
+
+	.tempo-prose :where(.tempo-text-accent) {
+		color: var(--color-accent-fill);
+	}
+
+	.tempo-prose :where(.tempo-text-success) {
+		color: var(--color-success-fill);
+	}
+
+	.tempo-prose :where(.tempo-text-warning) {
+		color: var(--color-warning-fill);
+	}
+
+	.tempo-prose :where(.tempo-text-danger) {
+		color: var(--color-danger-fill);
 	}
 }
