@@ -58,7 +58,7 @@ $platform_labels    = tempo_get_social_platforms();
 										href="<?php echo esc_url( $url ); ?>"
 										target="_blank"
 										rel="noopener noreferrer"
-										class="block h-5 w-5 text-foreground-fill hover:opacity-75"
+										class="block h-5 w-5 text-foreground-fill duration-300 hover:opacity-75"
 										aria-label="<?php echo esc_attr( $label ); ?>"
 									>
 										<?php echo $icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted, theme-authored inline SVG from tempo_get_social_icon(), not user input. ?>
@@ -79,14 +79,14 @@ $platform_labels    = tempo_get_social_platforms();
 						<?php endif; ?>
 						<?php if ( $phone ) : ?>
 							<p>
-								<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $phone ) ); ?>" class="hover:underline">
+								<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $phone ) ); ?>" class="duration-300 hover:underline">
 									<?php echo esc_html( $phone ); ?>
 								</a>
 							</p>
 						<?php endif; ?>
 						<?php if ( $email ) : ?>
 							<p>
-								<a href="mailto:<?php echo esc_attr( antispambot( $email ) ); ?>" class="hover:underline">
+								<a href="mailto:<?php echo esc_attr( antispambot( $email ) ); ?>" class="duration-300 hover:underline">
 									<?php echo esc_html( antispambot( $email ) ); ?>
 								</a>
 							</p>
@@ -146,13 +146,13 @@ $platform_labels    = tempo_get_social_platforms();
 					<?php endif; ?>
 					<?php if ( $privacy_policy_url ) : ?>
 						<span aria-hidden="true">&middot;</span>
-						<a href="<?php echo esc_url( $privacy_policy_url ); ?>" class="hover:underline">
+						<a href="<?php echo esc_url( $privacy_policy_url ); ?>" class="duration-300 hover:underline">
 							<?php esc_html_e( 'Privacy Policy', 'tempo' ); ?>
 						</a>
 					<?php endif; ?>
 				</p>
 				<p>
-					<a href="https://sethwills.com" target="_blank" rel="noopener noreferrer" class="hover:underline">
+					<a href="https://sethwills.com" target="_blank" rel="noopener noreferrer" class="duration-300 hover:underline">
 						<?php echo esc_html( 'Designed & Developed by Seth Wills' ); ?>
 						<span class="sr-only">(<?php esc_html_e( 'opens in a new tab', 'tempo' ); ?>)</span>
 					</a>
