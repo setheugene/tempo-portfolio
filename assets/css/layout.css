@@ -1,0 +1,51 @@
+/**
+ * Fixed nav height + the top padding needed to keep page content clear
+ * of it. Kept as its own variable (rather than a hardcoded padding
+ * number on .site-main) so the header's height can be tuned in one
+ * place if header.php's padding or logo size ever changes.
+ *
+ * Two values because the header is a genuinely different height per
+ * breakpoint: a single compact bar below lg (mobile), two stacked
+ * rows at lg and up (desktop) — see header.php. Estimated from the
+ * header's actual Tailwind classes (padding + logo/button heights);
+ * if you change header.php's padding or logo size, check this against
+ * the real rendered height in a browser and adjust.
+ *
+ * Like container.css's --container-size, this can't be made fully
+ * DRY: CSS custom properties can't be referenced inside @media
+ * conditions, so the breakpoint below has to match Tailwind's lg
+ * (1024px) by hand. Plain :root, not @theme — there's no Tailwind
+ * utility class need here, just a raw var() consumed below.
+ */
+:root {
+	--nav-height: 65px;
+}
+
+@media (min-width: 1024px) {
+	:root {
+		--nav-height: 117px;
+	}
+}
+
+/*
+ * WordPress' own front-end admin-bar CSS pushes normal document flow
+ * down via `html { margin-top }` (32px desktop / 46px below its own
+ * 782px breakpoint — not the same breakpoint as our lg above), but
+ * that doesn't affect position:fixed elements, which position
+ * relative to the viewport regardless of ancestor margin. Without
+ * this, .site-header (fixed via Tailwind utilities in header.php)
+ * would render underneath the admin bar for logged-in users.
+ */
+body.admin-bar .site-header {
+	top: 32px;
+}
+
+@media (max-width: 782px) {
+	body.admin-bar .site-header {
+		top: 46px;
+	}
+}
+
+.site-main {
+	padding-top: var(--nav-height);
+}

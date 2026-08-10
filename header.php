@@ -21,7 +21,7 @@ $primary_tree = tempo_get_primary_nav_tree();
 	<?php esc_html_e( 'Skip to content', 'tempo' ); ?>
 </a>
 
-<header class="site-header border-b border-border-fill">
+<header class="site-header fixed inset-x-0 top-0 z-40 border-b border-border-fill">
 
 	<!-- Desktop (>= lg): top row, theme-light -->
 	<div class="theme-light bg-background-fill text-foreground-fill hidden lg:block">
