@@ -22,6 +22,8 @@ foreach (
 		'inc/options.php',
 		'inc/navigation.php',
 		'inc/components.php',
+		'inc/media.php',
+		'inc/editor.php',
 		'inc/enqueue.php',
 		'inc/template-tags.php',
 		'inc/template-functions.php',
