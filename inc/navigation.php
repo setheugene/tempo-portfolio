@@ -1,8 +1,9 @@
 <?php
 /**
- * Primary/Secondary navigation: per-menu-item ACF fields, the
- * secondary-nav button-style filter, and the Primary menu's flat
- * items -> nested tree + panel-type resolution used by header.php.
+ * Primary/Secondary navigation: which nav-panel implementation is
+ * active (see inc/nav-panel-mega.php / inc/nav-panel-simple.php), the
+ * secondary-nav button-style ACF field + filter, and the Primary
+ * menu's flat items -> nested tree used by header.php.
  *
  * @package Tempo
  */
@@ -12,23 +13,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Developer-configured list of top-level Primary menu item titles that
- * get the full mega-menu panel instead of the default simple dropdown.
- * Intentionally NOT an ACF/site-settings field — the person building a
- * client site's navigation sets this in code, not wp-admin. Matches
- * the item's exact title as entered in Appearance -> Menus (not the
- * linked page's post_title), case-sensitive.
+ * Which panel top-level Primary items with children get. A
+ * developer-only choice made by swapping which file is required
+ * below, not a site setting or a per-item choice — this theme doesn't
+ * support mixing both panel types in the same nav. Both files define
+ * the same tempo_render_nav_panel() function, so nothing else in this
+ * file needs to know which is active. Whichever is active also
+ * controls whether the CTA-card ACF fields show up on Primary menu
+ * items (they're registered inside inc/nav-panel-mega.php, since
+ * they're meaningless with the simple dropdown).
  */
-const TEMPO_MEGA_MENU_ITEMS = array(
-	'Services',
-);
+require_once TEMPO_THEME_DIR . '/inc/nav-panel-mega.php';
+// require_once TEMPO_THEME_DIR . '/inc/nav-panel-simple.php';
 
 /**
- * Per-menu-item ACF fields, split into two field groups scoped to a
- * single registered nav menu location each (ACF's nav_menu_item
- * location supports `value => 'location/<key>'`) so link_style only
- * ever appears on Secondary Navigation items and the CTA-card fields
- * only ever appear on Primary Menu items.
+ * Per-menu-item ACF field controlling Secondary Navigation link style,
+ * scoped to that one nav menu location (ACF's nav_menu_item location
+ * supports `value => 'location/<key>'`) so it only ever appears on
+ * Secondary Navigation items. Primary Menu items' CTA-card fields are
+ * a separate field group registered in inc/nav-panel-mega.php (see
+ * above) rather than here, since they're only meaningful when that
+ * panel is the active one.
  */
 add_action(
 	'acf/init',
@@ -61,64 +66,6 @@ add_action(
 							'param'    => 'nav_menu_item',
 							'operator' => '==',
 							'value'    => 'location/secondary',
-						),
-					),
-				),
-			)
-		);
-
-		acf_add_local_field_group(
-			array(
-				'key'      => 'group_tempo_nav_primary',
-				'title'    => __( 'Primary Navigation Item Settings', 'tempo' ),
-				'fields'   => array(
-					array(
-						'key'          => 'field_tempo_nav_use_as_cta_card',
-						'name'         => 'use_as_cta_card',
-						'label'        => __( 'Use as CTA Card', 'tempo' ),
-						'type'         => 'true_false',
-						'instructions' => __( 'Only meaningful on a level-2 item under a mega-menu section (see TEMPO_MEGA_MENU_ITEMS in inc/navigation.php). When enabled, this item is pulled out of the dropdown list and rendered as the promotional card instead, using its own link/title as the card\'s destination. Any children of this item are ignored.', 'tempo' ),
-						'ui'           => 1,
-					),
-					array(
-						'key'               => 'field_tempo_nav_cta_card_image',
-						'name'              => 'cta_card_image',
-						'label'             => __( 'CTA Card Image', 'tempo' ),
-						'type'              => 'image',
-						'return_format'     => 'id',
-						'conditional_logic' => array(
-							array(
-								array(
-									'field'    => 'field_tempo_nav_use_as_cta_card',
-									'operator' => '==',
-									'value'    => '1',
-								),
-							),
-						),
-					),
-					array(
-						'key'               => 'field_tempo_nav_cta_card_description',
-						'name'              => 'cta_card_description',
-						'label'             => __( 'CTA Card Description', 'tempo' ),
-						'type'              => 'textarea',
-						'rows'              => 3,
-						'conditional_logic' => array(
-							array(
-								array(
-									'field'    => 'field_tempo_nav_use_as_cta_card',
-									'operator' => '==',
-									'value'    => '1',
-								),
-							),
-						),
-					),
-				),
-				'location' => array(
-					array(
-						array(
-							'param'    => 'nav_menu_item',
-							'operator' => '==',
-							'value'    => 'location/primary',
 						),
 					),
 				),
@@ -241,55 +188,11 @@ function tempo_build_nav_tree( array $items ): array {
 }
 
 /**
- * Which panel a top-level item with children gets. Items with no
- * children always return 'none' (plain link, no trigger chrome) —
- * even if their title happens to match TEMPO_MEGA_MENU_ITEMS, e.g.
- * after a client removes all of that item's children.
- */
-function tempo_nav_panel_type( string $title, bool $has_children ): string {
-	if ( ! $has_children ) {
-		return 'none';
-	}
-
-	return in_array( $title, TEMPO_MEGA_MENU_ITEMS, true ) ? 'mega' : 'simple';
-}
-
-/**
- * Split a mega-menu top-level item's level-2 children into the
- * left-column list and (at most) one CTA card node. If more than one
- * sibling is flagged use_as_cta_card, the first (in menu order) wins
- * — the rest fall back into the normal column list as plain links,
- * their CTA fields simply unused.
- *
- * @param array $level2_nodes
- * @return array{0: array, 1: ?array} [$columns, $cta_node]
- */
-function tempo_nav_extract_cta_card( array $level2_nodes ): array {
-	if ( ! function_exists( 'get_field' ) ) {
-		return array( $level2_nodes, null );
-	}
-
-	$columns = array();
-	$cta     = null;
-
-	foreach ( $level2_nodes as $node ) {
-		$item = $node['item'];
-
-		if ( ! $cta && get_field( 'use_as_cta_card', $item->ID, false ) ) {
-			$cta = $node;
-			continue;
-		}
-
-		$columns[] = $node;
-	}
-
-	return array( $columns, $cta );
-}
-
-/**
  * Render one top-level Primary item for the desktop bottom (accent)
  * row: a plain link if it has no children, otherwise a click-trigger
- * plus its simple-dropdown or mega panel.
+ * plus its nav panel — see inc/nav-panel-mega.php / inc/nav-panel-simple.php
+ * (whichever is required near the top of this file) for
+ * tempo_render_nav_panel()'s implementation.
  *
  * @param array{item: WP_Post, children: array} $node
  */
@@ -297,12 +200,11 @@ function tempo_render_primary_nav_item( array $node ): void {
 	$item         = $node['item'];
 	$children     = $node['children'];
 	$has_children = ! empty( $children );
-	$panel_type   = tempo_nav_panel_type( $item->title, $has_children );
 
-	if ( 'none' === $panel_type ) {
+	if ( ! $has_children ) {
 		?>
 		<li>
-			<a href="<?php echo esc_url( $item->url ); ?>" target="<?php echo esc_attr( $item->target ? $item->target : '_self' ); ?>" class="hover:opacity-75">
+			<a href="<?php echo esc_url( $item->url ); ?>" target="<?php echo esc_attr( $item->target ? $item->target : '_self' ); ?>" class="duration-300 text-hyperlink-static-fill hover:text-hyperlink-hover-fill">
 				<?php echo esc_html( $item->title ); ?>
 			</a>
 		</li>
@@ -321,177 +223,14 @@ function tempo_render_primary_nav_item( array $node ): void {
 			aria-expanded="false"
 			aria-haspopup="true"
 			aria-controls="<?php echo esc_attr( $panel_id ); ?>"
-			class="flex items-center gap-1 hover:opacity-75"
+			class="flex items-center gap-1 duration-300 text-hyperlink-static-fill hover:text-hyperlink-hover-fill"
 		>
 			<?php echo esc_html( $item->title ); ?>
 			<span class="h-4 w-4" aria-hidden="true"><?php echo tempo_get_ui_icon( 'chevron-down' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted, theme-authored inline SVG. ?></span>
 		</button>
 
-		<?php if ( 'mega' === $panel_type ) : ?>
-			<?php tempo_render_mega_panel( $item, $children, $panel_id, $trigger_id ); ?>
-		<?php else : ?>
-			<?php tempo_render_simple_dropdown( $children, $panel_id, $trigger_id ); ?>
-		<?php endif; ?>
+		<?php tempo_render_nav_panel( $item, $children, $panel_id, $trigger_id ); ?>
 	</li>
-	<?php
-}
-
-/**
- * Simple dropdown: a plain vertical list of direct (level-2) children
- * only. No third level, no CTA card — that's what mega is for.
- *
- * @param array $children
- */
-function tempo_render_simple_dropdown( array $children, string $panel_id, string $trigger_id ): void {
-	?>
-	<div
-		id="<?php echo esc_attr( $panel_id ); ?>"
-		data-nav-panel
-		data-panel-type="simple"
-		aria-labelledby="<?php echo esc_attr( $trigger_id ); ?>"
-		hidden
-		class="theme-light tempo-nav-dropdown bg-background-fill text-foreground-fill border border-border-fill p-2"
-	>
-		<ul class="flex flex-col">
-			<?php foreach ( $children as $child_node ) : ?>
-				<?php $child = $child_node['item']; ?>
-				<li>
-					<a
-						href="<?php echo esc_url( $child->url ); ?>"
-						target="<?php echo esc_attr( $child->target ? $child->target : '_self' ); ?>"
-						class="block rounded-md px-3 py-2 text-sm hover:bg-muted-fill"
-					>
-						<?php echo esc_html( $child->title ); ?>
-					</a>
-				</li>
-			<?php endforeach; ?>
-		</ul>
-	</div>
-	<?php
-}
-
-/**
- * Full mega menu: left = level-2 items, middle = whichever level-2's
- * level-3 children are currently selected, right = CTA card (if any
- * level-2 item is flagged). Every level-2 item's level-3 group is
- * server-rendered up front (hidden but present) so JS only has to
- * toggle `hidden`/aria-current, no client-side re-render.
- *
- * @param array $level2_nodes
- */
-function tempo_render_mega_panel( WP_Post $item, array $level2_nodes, string $panel_id, string $trigger_id ): void {
-	[ $columns, $cta_node ] = tempo_nav_extract_cta_card( $level2_nodes );
-	?>
-	<div
-		id="<?php echo esc_attr( $panel_id ); ?>"
-		data-nav-panel
-		data-panel-type="mega"
-		aria-labelledby="<?php echo esc_attr( $trigger_id ); ?>"
-		hidden
-		class="theme-light tempo-nav-mega bg-background-fill text-foreground-fill border-t border-border-fill"
-	>
-		<div class="tempo-container py-10">
-			<div class="tempo-nav-mega-grid">
-
-				<ul class="flex flex-col gap-1">
-					<?php foreach ( $columns as $i => $col_node ) : ?>
-						<?php
-						$col_item   = $col_node['item'];
-						$has_level3 = ! empty( $col_node['children'] );
-						$group_id   = 'nav-mega-group-' . $item->ID . '-' . $col_item->ID;
-						?>
-						<li>
-							<?php if ( $has_level3 ) : ?>
-								<button
-									type="button"
-									data-mega-select="<?php echo esc_attr( $col_item->ID ); ?>"
-									aria-controls="<?php echo esc_attr( $group_id ); ?>"
-									aria-current="<?php echo esc_attr( 0 === $i ? 'true' : 'false' ); ?>"
-									class="block w-full rounded-md px-3 py-2 text-left font-semibold hover:bg-muted-fill aria-[current=true]:bg-muted-fill"
-								>
-									<?php echo esc_html( $col_item->title ); ?>
-								</button>
-							<?php else : ?>
-								<a
-									href="<?php echo esc_url( $col_item->url ); ?>"
-									target="<?php echo esc_attr( $col_item->target ? $col_item->target : '_self' ); ?>"
-									class="block rounded-md px-3 py-2 hover:bg-muted-fill"
-								>
-									<?php echo esc_html( $col_item->title ); ?>
-								</a>
-							<?php endif; ?>
-						</li>
-					<?php endforeach; ?>
-				</ul>
-
-				<div>
-					<?php foreach ( $columns as $i => $col_node ) : ?>
-						<?php
-						$col_item = $col_node['item'];
-						if ( empty( $col_node['children'] ) ) {
-							continue;
-						}
-						$group_id = 'nav-mega-group-' . $item->ID . '-' . $col_item->ID;
-						?>
-						<div
-							id="<?php echo esc_attr( $group_id ); ?>"
-							data-mega-group="<?php echo esc_attr( $col_item->ID ); ?>"
-							<?php echo 0 === $i ? '' : 'hidden'; ?>
-						>
-							<ul class="flex flex-col gap-1">
-								<?php foreach ( $col_node['children'] as $grandchild_node ) : ?>
-									<?php $grandchild = $grandchild_node['item']; ?>
-									<li>
-										<a
-											href="<?php echo esc_url( $grandchild->url ); ?>"
-											target="<?php echo esc_attr( $grandchild->target ? $grandchild->target : '_self' ); ?>"
-											class="block rounded-md px-3 py-2 hover:bg-muted-fill"
-										>
-											<?php echo esc_html( $grandchild->title ); ?>
-										</a>
-									</li>
-								<?php endforeach; ?>
-							</ul>
-						</div>
-					<?php endforeach; ?>
-				</div>
-
-				<?php if ( $cta_node ) : ?>
-					<?php
-					$cta_item        = $cta_node['item'];
-					$cta_image_id    = get_field( 'cta_card_image', $cta_item->ID );
-					$cta_description = get_field( 'cta_card_description', $cta_item->ID );
-					?>
-					<a
-						href="<?php echo esc_url( $cta_item->url ); ?>"
-						target="<?php echo esc_attr( $cta_item->target ? $cta_item->target : '_self' ); ?>"
-						class="tempo-nav-mega-cta flex flex-col overflow-hidden rounded-md bg-muted-fill"
-					>
-						<?php if ( $cta_image_id ) : ?>
-							<?php
-							echo wp_get_attachment_image(
-								$cta_image_id,
-								'tempo-card',
-								false,
-								array(
-									'class' => 'h-40 w-full object-cover',
-									'alt'   => '',
-								)
-							);
-							?>
-						<?php endif; ?>
-						<div class="flex flex-col gap-2 p-4">
-							<span class="font-semibold"><?php echo esc_html( $cta_item->title ); ?></span>
-							<?php if ( $cta_description ) : ?>
-								<span class="text-sm text-muted-foreground-fill"><?php echo esc_html( $cta_description ); ?></span>
-							<?php endif; ?>
-						</div>
-					</a>
-				<?php endif; ?>
-
-			</div>
-		</div>
-	</div>
 	<?php
 }
 
