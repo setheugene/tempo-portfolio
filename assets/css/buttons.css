@@ -61,4 +61,40 @@
 			color: var(--color-primary-foreground);
 		}
 	}
+
+	/*
+	 * Plain-text link + trailing arrow, for the WYSIWYG "Formats" >
+	 * Buttons > Arrow link option (inc/editor.php,
+	 * assets/js/admin/tinymce-formats.js). Deliberately NOT combined
+	 * with .tempo-btn — no padding/border/background, just a colored
+	 * link. Uses the --color-hyperlink-*-fill tokens (not
+	 * --color-primary) since this is fundamentally a text link, same
+	 * scope-safe reasoning as the rest of the hyperlink system.
+	 */
+	.tempo-link-arrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25em;
+		color: var(--color-hyperlink-static-fill);
+		font-weight: var(--font-weight-semibold);
+		text-decoration-line: none;
+		transition: color 300ms ease;
+	}
+
+	.tempo-link-arrow::after {
+		content: '';
+		display: inline-block;
+		width: 1em;
+		height: 1em;
+		flex-shrink: 0;
+		background-color: currentColor;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='5' y1='12' x2='19' y2='12'/%3E%3Cpolyline points='12 5 19 12 12 19'/%3E%3C/svg%3E") no-repeat center / contain;
+		-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='5' y1='12' x2='19' y2='12'/%3E%3Cpolyline points='12 5 19 12 12 19'/%3E%3C/svg%3E") no-repeat center / contain;
+	}
+
+	@media (hover: hover) {
+		.tempo-link-arrow:hover {
+			color: var(--color-hyperlink-hover-fill);
+		}
+	}
 }
