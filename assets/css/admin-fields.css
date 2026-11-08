@@ -1,0 +1,86 @@
+/**
+ * Admin-only styles for ACF field previews. Loaded two places, both
+ * page-edit screens only, never the front end: the parent wp-admin
+ * document (inc/fields.php) and, additionally, inside every ACF
+ * WYSIWYG's TinyMCE iframe (inc/editor.php's mce_css filter) so that
+ * document also has real scope tokens to react to when
+ * assets/js/admin/fields.js toggles a .theme-* class there.
+ *
+ * Imports Tailwind's theme layer alone (no preflight/utilities) so the
+ * design tokens exist as real CSS custom properties here without
+ * pulling Tailwind's reset into wp-admin's own chrome. Also imports
+ * the three scope files themselves (not just tokens.css's base
+ * values) so a .theme-dark/.theme-accent class wrapping something in
+ * either loaded context has real overrides to apply.
+ */
+@import 'tailwindcss/theme.css' layer(theme);
+@import './primitives.css';
+@import './tokens.css';
+@import './theme-light.css';
+@import './theme-dark.css';
+@import './theme-accent.css';
+
+/**
+ * The "Style" field's button-group buttons (see tempo_style_field() in
+ * inc/fields.php) — preview each button using the exact primitive pair
+ * its .theme-* scope resolves background-fill/foreground-fill to (see
+ * CLAUDE.md's "Theme scopes" section): light is un-scoped :root,
+ * dark's pair is the same as --color-primary/-foreground, and accent's
+ * is the same as --color-accent/-foreground. Reusing tokens.css's
+ * existing pairs here (instead of re-deriving the mapping) keeps this
+ * in sync automatically if those tokens ever change.
+ */
+.tempo-style-field .acf-button-group label:has(input[value='light']) {
+	background: var(--color-background);
+	color: var(--color-foreground);
+}
+
+.tempo-style-field .acf-button-group label:has(input[value='dark']) {
+	background: var(--color-primary);
+	color: var(--color-primary-foreground);
+}
+
+.tempo-style-field .acf-button-group label:has(input[value='accent']) {
+	background: var(--color-accent);
+	color: var(--color-accent-foreground);
+}
+
+/* Preserve a visible "currently selected" indicator now that each
+   button's own background/color no longer changes on selection. */
+.tempo-style-field .acf-button-group label.selected {
+	box-shadow: 0 0 0 2px #007cba;
+}
+
+/**
+ * The CTA Banner's "Card Placement" field (see components/cta-banner/
+ * fields.php) — an ordinary ACF button_group, reflowed from its default
+ * horizontal row into a 3x3 grid of square buttons so its nine choices
+ * (top/middle/bottom x left/center/right) visually match the nine spots
+ * the card can actually occupy over the background image.
+ */
+.tempo-placement-field .acf-button-group {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 4px;
+	max-width: 150px;
+}
+
+.tempo-placement-field .acf-button-group label {
+	display: flex;
+	aspect-ratio: 1;
+	align-items: center;
+	justify-content: center;
+	font-size: 1.1em;
+}
+
+/**
+ * Real .tempo-prose typography + Style-field-driven scope color inside
+ * a WYSIWYG's TinyMCE iframe (assets/js/admin/fields.js applies both
+ * classes to the iframe's own <body>). Scoped to `body` specifically —
+ * the front end's .tempo-prose is always a wrapping <div>, so this
+ * never matches there.
+ */
+body.tempo-prose {
+	background: var(--color-background-fill);
+	color: var(--color-foreground-fill);
+}

@@ -8,6 +8,7 @@ return array(
 	'label'      => __( 'Text Block', 'tempo' ),
 	'display'    => 'block',
 	'sub_fields' => array(
+		tempo_style_field( 'text_block' ),
 		array(
 			'key'   => 'field_tempo_text_block_content',
 			'name'  => 'content',

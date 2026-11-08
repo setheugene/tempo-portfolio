@@ -1,0 +1,97 @@
+<svg
+  width="200"
+  height="200"
+  viewBox="0 0 200 200"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <!-- Background -->
+  <rect width="200" height="200" rx="24" fill="#1D3A2A"/>
+
+  <!-- Logo border -->
+  <rect
+    x="17"
+    y="17"
+    width="166"
+    height="166"
+    rx="22"
+    stroke="#F5F0E8"
+    stroke-width="5"
+  />
+
+  <!-- Sun -->
+  <circle
+    cx="100"
+    cy="62"
+    r="22"
+    fill="#D95F2B"
+  />
+
+  <!-- Landscape -->
+  <g
+    stroke="#F5F0E8"
+    stroke-width="5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+
+    <!-- Upper horizon / rolling hill -->
+    <path
+      d="M19.5 106
+         C42 103, 63 108, 82 121
+         C90 126, 96 132, 102 138
+         C112 128, 124 119, 139 114
+         C154 108, 168 106, 180.5 106"
+    />
+
+    <!-- Left field line -->
+    <path
+      d="M19.5 119
+         C42 117, 62 122, 79 134
+         C98 147, 113 166, 123 181"
+    />
+
+    <!-- Left middle field line -->
+    <path
+      d="M19.5 137
+         C38 136, 54 141, 68 151
+         C82 161, 93 173, 98 181"
+    />
+
+    <!-- Left lower field line -->
+    <path
+      d="M19.5 157
+         C32 157, 43 161, 53 168
+         C60 173, 65 178, 68 181"
+    />
+
+    <!-- Right field line -->
+    <path
+      d="M180.5 119
+         C158 119, 139 126, 123 139
+         C112 148, 103 159, 96 181"
+    />
+
+    <!-- Right middle field line -->
+    <path
+      d="M180.5 137
+         C163 137, 148 143, 136 153
+         C126 161, 119 171, 114 181"
+    />
+
+    <!-- Right lower field line -->
+    <path
+      d="M180.5 157
+         C168 157, 157 161, 148 168
+         C143 172, 139 177, 137 181"
+    />
+  </g>
+
+  <!-- Cover the field lines below the border to create a clean crop -->
+  <path
+    d="M17 181H183"
+    stroke="#F5F0E8"
+    stroke-width="5"
+    stroke-linecap="round"
+  />
+</svg>

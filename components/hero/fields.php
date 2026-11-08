@@ -9,11 +9,10 @@ return array(
 	'display'    => 'block',
 	'sub_fields' => array(
 		array(
-			'key'      => 'field_tempo_hero_headline',
-			'name'     => 'headline',
-			'label'    => __( 'Headline', 'tempo' ),
-			'type'     => 'text',
-			'required' => 1,
+			'key'   => 'field_tempo_hero_headline',
+			'name'  => 'headline',
+			'label' => __( 'Headline', 'tempo' ),
+			'type'  => 'text',
 		),
 		array(
 			'key'   => 'field_tempo_hero_subheadline',

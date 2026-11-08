@@ -18,11 +18,33 @@ A folder becomes a live, selectable component **the instant** it has a valid `fi
 
 Only the CSS/JS of components actually *used on the current page* get enqueued (see "Conditional enqueue" below) — never a bundle for every component the theme happens to contain.
 
+## Component roadmap
+
+Agreed-on core set for a general/agency marketing site (front page, about, services, contact — not a SaaS or local-service-specific site). Build order:
+
+1. ~~Hero~~ — shipped (`components/hero/`)
+2. ~~Text Block~~ — shipped (`components/text-block/`)
+3. ~~Feature Grid~~ — shipped (`components/feature-grid/`)
+4. ~~Left Right~~ — shipped (`components/image-text/`)
+5. ~~CTA Banner~~ — shipped (`components/cta-banner/`)
+6. **Testimonials** (`testimonials`) — next up. Quote + name + role/company + optional avatar, single or repeater (carousel or static grid).
+7. **Logo Cloud** (`logo-cloud`) — repeater of client/partner/press logos in a grid.
+8. **FAQ Accordion** (`faq`) — repeater of question/answer pairs, expand/collapse.
+9. **Stats / Numbers** (`stats`) — repeater of big number + label ("500+ clients", "10 years").
+10. **Team Grid** (`team`) — repeater of photo, name, role, short bio, optional social links.
+11. **Contact Section** (`contact`) — address/phone/email/hours alongside a form, pulling address/phone/email from `tempo_option()` (`inc/options.php`, see "Site options" below) rather than duplicating that data entry per-page.
+12. **Post Grid** (`post-grid`) — latest N posts via `WP_Query` (title/excerpt/thumbnail/link). No new template files beyond the component's own render file.
+13. **Gallery** (`gallery`) — ACF gallery field or repeater, responsive image grid/masonry.
+
+Deliberately excluded for now (general/agency scope, not SaaS/local-service — revisit only if the theme starts getting forked for those verticals specifically): pricing tables, feature-comparison tables, service-area maps, booking widgets.
+
+Every new component should follow the checklist below, plus the conventions the shipped components already establish: the Style field, `.theme-spacing`, and `.fade-in` (content only, never backgrounds/images) — see their respective sections further down.
+
 ## Adding a new component — the checklist
 
 1. `npm run make:component -- <slug>` (e.g. `npm run make:component -- testimonial-slider`). This stamps out the four files in `components/<slug>/` from `templates/scaffold/*.tpl`, with `_draft => true` already set in `fields.php`.
 2. Edit `fields.php`: define the real ACF sub-fields. Prefix every sub-field key `field_tempo_<slug>_<field_name>` (already done for the stub field — follow the same pattern for new ones) to avoid key collisions with other components.
-3. Build the markup in `<slug>.php` using `get_sub_field()` / `the_sub_field()`. **Always escape output** — `esc_html()`, `esc_url()`, `esc_attr()`. Style with Tailwind utility classes directly in the markup; that should cover the large majority of styling needs.
+3. Build the markup in `<slug>.php` using `get_sub_field()` / `the_sub_field()`. **Always escape output** — `esc_html()`, `esc_url()`, `esc_attr()`. Style with Tailwind utility classes directly in the markup; that should cover the large majority of styling needs. Follow the "Optional fields, defensive rendering" rule below — it applies to every component, not just new ones.
 4. Only add to `<slug>.css` what utility classes genuinely can't express — keyframe animations, or `:where()`-scoped rules for markup you don't control (e.g. WYSIWYG output — see `.tempo-prose` in `assets/css/app.css` for the existing pattern, don't duplicate it per-component). Write plain CSS referencing real CSS custom properties (`var(--color-primary)`, etc.) — never `@apply` (see "Coding standards" below).
 5. Only add real behavior to `<slug>.js` — delete it if the component ends up needing none. Guard any DOM query with `document.querySelectorAll('[data-component="<slug>"]')` matching the `data-component` attribute on the component's root element (see `text-block.js` for the pattern). **No parallax or other scroll-linked motion effects on this project** — a past Hero version had scroll-linked parallax on its background image and it was deliberately removed; don't reintroduce it here or in future components.
 6. Run `npm run dev`, then reload `wp-admin` once — ACF local field groups are evaluated on `acf/init`, so the new layout won't appear in the "Add Component" picker until the next admin page load.
@@ -30,6 +52,14 @@ Only the CSS/JS of components actually *used on the current page* get enqueued (
 8. Run `npm run build` before shipping/committing.
 
 There is no other step. No array to append to, no manual enqueue call to add — folder convention is the only registration mechanism.
+
+## Optional fields, defensive rendering
+
+Three baseline rules for every component's `fields.php` + render file — not just new components, this is the standing convention the whole theme follows:
+
+1. **Don't mark an ACF field `required` except in very special circumstances.** Different client sites fill out the same component differently, and a required field just moves the failure from "renders without that piece" to "editor can't save the page at all." Default every field to optional; only reach for `required` when leaving it empty would be a genuine content error, not just a stylistic gap.
+2. **Guard every field read before it's used**, not just the ones that used to be required. `esc_html()` on a `null` sub-field value is a PHP 8.1+ deprecation notice, not a silent no-op; an unguarded `$feature['title']` in a repeater row is the same risk once that sub-field isn't required anymore. Wrap output in `if ( $value ) : ... endif;` (see `hero.php`'s subheadline/CTA, `image-text.php`'s headline/content/image) rather than assuming a field is populated.
+3. **If nothing meaningful was filled in, don't render the component at all.** Each render file starts by reading its content fields, then bails (`return;`) before echoing any markup if all of them are empty — see `hero.php`, `text-block.php`, `feature-grid.php`, `image-text.php`, and `cta-banner.php` for the pattern. `return;` inside a render file is safe: `tempo_render_components()` (`inc/components.php`) loads each one via `include` inside its row loop, so returning early just skips that one row's output, same as PHP's normal `include` semantics. Cosmetic/behavioral fields (Style, alignment, column count, card placement, etc.) don't count toward "meaningful" — they only matter once there's real content for them to style. A repeater (Feature Grid's `features`) should also filter out individual rows an editor added but left completely blank, not just gate the repeater as a whole.
 
 ## Color tokens — three layers, one file to edit per client site
 
@@ -60,6 +90,52 @@ These are plain CSS custom property overrides, so they cascade normally — nest
 `tokens.css`'s own `@theme` block also carries a copy of every `-fill` property (same primitive references as `theme-light.css`), purely so Tailwind has something to register the utility class against — `@theme` blocks can't self-reference (`--color-primary-fill: var(--color-primary-fill)` is invalid CSS, a custom property can't reference itself), so this is a deliberate duplicate of `theme-light.css`'s values, not a shortcut around writing them. If you change a `-fill` mapping in `theme-light.css`, update the matching line in `tokens.css` too.
 
 Tailwind only generates a utility class if it's actually used somewhere in a scanned source file (JIT-style), so `bg-background-fill` etc. won't appear in compiled CSS until a component template actually uses it — that's expected, not a bug.
+
+## The Style field — per-component theme picker (`inc/fields.php`)
+
+`tempo_style_field( string $slug ): array` is a shared ACF field definition — a `button_group` (choices: light/dark/accent, default light) — reused across components rather than redefined per-component. A component includes it via `tempo_style_field( '<slug>' )` as the **first** entry in `sub_fields` (see `components/text-block/fields.php`, `components/feature-grid/fields.php`, `components/image-text/fields.php`). It still gets a component-specific key (`field_tempo_<slug>_style`, generated from the `$slug` argument) to avoid the flexible-content key-collision problem described elsewhere in this file — the helper is shared, the registered field per layout is not.
+
+**Template pattern** (see any of the three components above): read `get_sub_field('style')`, default to `'light'` if empty, then wrap the component's root element in `theme-<?php echo esc_attr($style); ?>` alongside `bg-background-fill text-foreground-fill` (or whatever `-fill` tokens the component needs). That's what actually makes the picked scope visible — the field alone does nothing until the template applies it.
+
+**Admin preview**: `assets/css/admin-fields.css` (enqueued only on page-edit screens, via `inc/fields.php`'s own `admin_enqueue_scripts` hook, targeting the `.tempo-style-field` wrapper class the field sets via ACF's `wrapper` setting) colors each button (light/dark/accent) using the real token pairs each scope resolves to, so an editor sees actual brand colors on the buttons instead of generic gray UI chrome. It imports Tailwind's theme layer only (`tailwindcss/theme.css`, no preflight/utilities) plus `primitives.css`/`tokens.css`/the three `theme-*.css` scope files, so real custom properties exist in the wp-admin document without dragging Tailwind's reset into wp-admin's own chrome.
+
+**Hero is the deliberate exception** — it has no Style field and never carries a `.theme-*` class. Its background is always an image (with a fixed black overlay, see "Color tokens" above), not a flat scope color, so the light/dark/accent picker has nothing meaningful to apply. Don't add `.theme-spacing` to a component that skips the Style field either (see "Component spacing" below) — the two are meant to travel together.
+
+## Live-themed WYSIWYG editor — `assets/js/admin/fields.js` / `inc/editor.php`
+
+Any ACF WYSIWYG field (currently just Text Block's `content`) gets two things inside its TinyMCE iframe, purely as an editing-experience upgrade — neither touches the front end:
+
+1. **Real `.tempo-prose` typography** — always applied, regardless of whether the component has a Style field.
+2. **A live-synced `.theme-{light|dark|accent}` class** matching the value of a `style` field in the *same flexible-content row*, if one exists — so what an editor sees while typing already matches the section's actual front-end background/text colors, and updates immediately if they change the Style field without saving.
+
+Mechanics: `inc/editor.php`'s `mce_css` filter (already used to load the theme's real compiled `app.css` into the iframe) additionally loads `admin-fields.css`, so the token/scope custom properties exist inside that document too. `assets/js/admin/fields.js` hooks ACF's JS action system — `wysiwyg_tinymce_init` (apply `.tempo-prose`, plus the current Style value if a sibling `style` field exists in the row), `ready_field/type=button_group` / `append_field/type=button_group` (initial sync, covering both fields present at page load and rows added later via "Add Component" — `change` isn't type-scoped by ACF the way `ready`/`append` are, so `change_field` is filtered manually instead), and `change_field` (live updates as an editor clicks a different Style button). Lookups are scoped to `acf.getFields({ parent: $row })` within the enclosing `.layout` row, so multiple Text Blocks on one page never cross-wire each other's preview.
+
+This is unrelated to the front-end `.fade-in`/`.theme-spacing` systems below — none of that JS runs in wp-admin, and this WYSIWYG syncing never runs on the front end.
+
+## Component spacing — `assets/css/spacing.css`
+
+Two fixed spacing values, established so the vertical rhythm down a page stays consistent no matter which components a client stacks together:
+
+- **32px column gaps** — any multi-column grid/flex layout inside a component (e.g. Feature Grid's card grid) uses Tailwind's `gap-8` utility (32px both directions) directly in markup. No custom CSS for this — just use `gap-8` consistently rather than picking an arbitrary gap per component.
+- **80px component-to-component rhythm, opt-in via `.theme-spacing`** — add this class to a component's root element alongside its `.theme-light`/`.theme-dark`/`.theme-accent` class (see `components/text-block/text-block.php`/`components/feature-grid/feature-grid.php` for the pattern) and `spacing.css` handles the rest automatically: `padding-block: 80px` (48px below `md`/768px) by default, so a standalone component always reads as having 80px of breathing room above and below.
+
+  When two `.theme-spacing` components with the **same** scope end up next to each other, there's no visible color seam between them — an unmodified 80+80 there would just look like an oversized dead zone in one continuous color field. `spacing.css` detects this with plain CSS adjacent-sibling selectors (`.theme-spacing.theme-dark + .theme-spacing.theme-dark` for the later element's top, `.theme-spacing.theme-dark:has(+ .theme-spacing.theme-dark)` for the earlier element's bottom) and halves both touching sides to 40px (24px mobile), so the combined gap still reads as one 80px rhythm unit instead of doubling. Different-scope neighbors keep the full 80px on each side, since the color seam already reads as a deliberate break. This only works because components render as true, unwrapped DOM siblings (`inc/components.php`'s `tempo_render_components()` loop echoes each component's root element directly into `<main class="site-main">`, no per-row wrapper) — don't introduce a wrapper div per component, it would break the sibling selectors.
+
+  `.theme-spacing` is opt-in, not automatic, specifically so a component with no real "scope" concept can skip it — `hero.php` has no Style field (its background is always an image, not a flat color) and deliberately doesn't carry this class, keeping its own hand-tuned spacing instead. A future component should only add `.theme-spacing` if it also has the Style field driving a `.theme-*` class; adding one without the other means it'll never hit the halving rules, which is harmless but pointless.
+
+## Motion — fade-up reveal (`assets/css/motion.css` / `assets/js/animate.js`)
+
+Content fades up (10px translateY + opacity) into view as it's scrolled to. Opt-in via the `.fade-in` class, put on a specific piece of **content** — a heading, a paragraph, a card's title+description — never on a component's own root/background element and never on an `<img>`. A section's background color/image should already be solid the instant it's on screen; only the content sitting on top of it fades in. See `components/hero/hero.php` (`.fade-in` on `[data-hero-content]`, the text/CTA wrapper — not the background image or its overlay), `components/text-block/text-block.php` (`.fade-in` on the `.tempo-prose` div), and `components/feature-grid/feature-grid.php` (`.fade-in` on the headline/subheadline wrapper, and on each feature's title+description wrapper — deliberately a sibling to that feature's icon `<img>`, not wrapping it) for the pattern to follow in future components.
+
+- **Tuning it for a client fork** — the only knobs you should need are the three custom properties at the top of `motion.css`: `--motion-fade-distance` (10px), `--motion-fade-duration` (600ms), `--motion-fade-easing` (ease-out). Change those, not the mechanism.
+- **Turning it off** — since it's a plain class, removing `.fade-in` from an element (or never adding it) is the entire opt-out; there's no separate flag or setting.
+- **This is a one-time reveal, not the banned scroll-linked pattern** — see the "no parallax or other scroll-linked motion effects" rule in the component checklist above. That rule is about continuous, scroll-position-driven transforms (the old Hero background parallax it names, and the old per-component `hero.css` keyframe this system replaced — both removed). This is different: each `.fade-in` element is observed once, gets `data-animate="visible"` the first time it should be shown, and is then unobserved — a single discrete transition, not motion that continues tracking scroll position. Don't blur this line in future work; if an effect needs to keep reading scroll position after its initial reveal, that's scroll-linked motion and it's out of bounds here.
+- **Hiding and revealing are deliberately split across two different scripts, and that split is load-bearing, not incidental**:
+  - **Hiding** happens purely in CSS, gated on a `js-fade-ready` class that a tiny *synchronous, blocking* inline `<script>` (`inc/enqueue.php`'s `wp_head` hook, priority 1 — deliberately not part of the Vite-built, deferred `app.js` bundle) adds to `<html>` before `<body>` ever paints. That script also does the `prefers-reduced-motion` check — reduced-motion visitors never get the class, so `.fade-in` never leaves its normal visible default at any point for them.
+  - **Revealing** is the deferred `assets/js/animate.js`'s only job (loaded as part of the normal Vite bundle, runs after the DOM is ready). It never hides anything.
+  - This split exists to fix a real flash-of-content bug: an earlier version had the deferred script responsible for *both* hiding and revealing. Since that script necessarily runs after first paint, `.fade-in` content would render visible (its natural, no-JS-safe default), then get hidden a moment later once the script caught up — a visible fade-out flash for exactly the content meant to fade in, followed later by the real fade-in. Moving the hide into a blocking pre-paint script closes that gap entirely: content starts hidden from its first pixel, so the deferred script only ever has to decide *when* to reveal it, never *whether* to hide it.
+  - **Don't reintroduce the old shape** — e.g. don't move the hide back into the deferred script, and don't make the hidden state the server-rendered default in PHP either (that would make content invisible-by-default for anyone without working JS, the opposite failure mode). The hidden state must only ever come from the pre-paint inline script's class, and only ever get removed by the deferred script — never the other way around.
+- **Reload partway down the page**: content already scrolled fully past (its bottom edge above the current viewport at load) is revealed instantly with its transition suppressed for that one change (`animate.js`'s `revealInstantly()` — sets `transitionDuration: '0s'`, applies the change, forces a layout flush, then releases it back to the normal transition for any future change). Content currently on screen or still below reveals through the normal transition instead — a reload halfway down the page doesn't show a pointless fade for content already behind the visitor, but also won't skip a fade for anything they haven't actually scrolled to yet, and scrolling back up to already-revealed content later won't replay anything either.
 
 ## Asset system — dev vs. production
 

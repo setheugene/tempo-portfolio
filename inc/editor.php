@@ -43,19 +43,27 @@ add_filter(
 /**
  * Load the theme's real compiled CSS into the TinyMCE iframe so
  * editors see accurate color/button previews while typing, not just
- * after save.
+ * after save. Also loads admin-fields.css — its scope files
+ * (.theme-light/-dark/-accent) give assets/js/admin/fields.js real
+ * overrides to switch between when it syncs a WYSIWYG's body class to
+ * the sibling Style field's value.
  */
 add_filter(
 	'mce_css',
 	function ( string $mce_css ): string {
-		$url = tempo_vite_is_dev()
-			? tempo_vite_dev_server_url() . '/assets/css/app.css'
-			: tempo_vite_asset_url( 'assets/css/app.css' );
+		$entries = array( 'assets/css/app.css', 'assets/css/admin-fields.css' );
+		$urls    = array( $mce_css );
 
-		if ( ! $url ) {
-			return $mce_css;
+		foreach ( $entries as $entry ) {
+			$url = tempo_vite_is_dev()
+				? tempo_vite_dev_server_url() . '/' . $entry
+				: tempo_vite_asset_url( $entry );
+
+			if ( $url ) {
+				$urls[] = $url;
+			}
 		}
 
-		return $mce_css ? $mce_css . ',' . $url : $url;
+		return implode( ',', array_filter( $urls ) );
 	}
 );

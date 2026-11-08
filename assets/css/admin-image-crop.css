@@ -1,0 +1,110 @@
+/**
+ * Admin-only styles for the tempo_image_crop_field() crop tool
+ * (inc/image-crop.php / assets/js/admin/image-crop.js) — page-edit
+ * screens only, never the front end.
+ */
+
+.tempo-crop-value-field {
+	display: none;
+}
+
+/* Image upload on the left, crop tool on the right, one row — the
+   group's own nested .acf-fields container (direct child of the
+   group's .acf-input) is what ACF stacks sub-fields in by default;
+   override it to a row instead. */
+.tempo-crop-group-field > .acf-input > .acf-fields {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 24px;
+}
+
+.tempo-crop-group-field .tempo-crop-source-field,
+.tempo-crop-group-field .tempo-crop-ui-field {
+	border-top: 0;
+}
+
+/* The raw ACF image field's own preview — just an upload/replace
+   control once the crop tool beside it is the real editing surface, so
+   keep it well under the crop tool's own size (480px) rather than
+   ACF's default full-width preview. This is a *display* size only —
+   preview_size in inc/image-crop.php stays 'large' so the crop tool
+   (which reads this same <img>'s src) still has real resolution to
+   zoom into. */
+.tempo-crop-source-field {
+	flex: 0 0 auto;
+}
+
+.tempo-crop-source-field .acf-image-uploader {
+	max-width: 160px;
+}
+
+.tempo-crop-source-field img[data-name='image'] {
+	max-width: 160px;
+	height: auto;
+}
+
+.tempo-crop-ui-field {
+	flex: 1 1 320px;
+	min-width: 280px;
+}
+
+.tempo-crop-instructions {
+	margin: 0 0 8px;
+	color: #6b7280;
+	font-size: 12px;
+	font-style: italic;
+}
+
+.tempo-crop-tool {
+	position: relative;
+	overflow: hidden;
+	max-width: 480px;
+	cursor: grab;
+	touch-action: none;
+}
+
+.tempo-crop-tool:active {
+	cursor: grabbing;
+}
+
+.tempo-crop-tool-image {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	user-select: none;
+}
+
+.tempo-crop-zoom-controls {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: 8px;
+}
+
+.tempo-crop-zoom-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	background: #f6f7f7;
+	color: #1d2327;
+	font-size: 16px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.tempo-crop-zoom-btn:hover {
+	background: #f0f0f1;
+}
+
+.tempo-crop-zoom-btn:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}

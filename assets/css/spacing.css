@@ -1,0 +1,63 @@
+/**
+ * Component-to-component vertical rhythm. Opt-in via .theme-spacing on
+ * a component's root element (alongside its .theme-light/-dark/-accent
+ * class) — components that want their own bespoke spacing (e.g. hero,
+ * which has no Style field to key off) simply don't carry this class.
+ *
+ * Base padding always reads as 80px (48px on mobile) of breathing
+ * room. When two .theme-spacing components with the SAME scope sit
+ * next to each other there's no visible color seam between them, so
+ * an unmodified 80+80 would look like an oversized dead zone in one
+ * continuous color field — the pair below halves both touching sides
+ * to 40px (24px mobile) so the combined gap still reads as one 80px
+ * (48px) rhythm unit instead of doubling. Different-scope neighbors
+ * keep the full amount on each side, since the color seam already
+ * reads as a deliberate break.
+ *
+ * `+` targets the LATER of two matching siblings (halve its top);
+ * `:has(+ ...)` targets the EARLIER one (halve its bottom) — together
+ * they cover both sides of the shared seam without any PHP/JS needing
+ * to know what its neighbor's scope is.
+ */
+
+@layer components {
+	.theme-spacing {
+		padding-block: calc(var(--spacing) * 12);
+	}
+
+	.theme-spacing.theme-light + .theme-spacing.theme-light,
+	.theme-spacing.theme-dark + .theme-spacing.theme-dark,
+	.theme-spacing.theme-accent + .theme-spacing.theme-accent {
+		padding-top: calc(var(--spacing) * 6);
+	}
+
+	.theme-spacing.theme-light:has(+ .theme-spacing.theme-light),
+	.theme-spacing.theme-dark:has(+ .theme-spacing.theme-dark),
+	.theme-spacing.theme-accent:has(+ .theme-spacing.theme-accent) {
+		padding-bottom: calc(var(--spacing) * 6);
+	}
+}
+
+/* Breakpoint repeated as a literal @media query, not derived from the
+   @theme --breakpoint-md value — CSS custom properties can't be
+   referenced inside @media conditions (same limitation documented for
+   container.css's --container-size and layout.css's --nav-height). */
+@media (min-width: 48rem) {
+	@layer components {
+		.theme-spacing {
+			padding-block: calc(var(--spacing) * 20);
+		}
+
+		.theme-spacing.theme-light + .theme-spacing.theme-light,
+		.theme-spacing.theme-dark + .theme-spacing.theme-dark,
+		.theme-spacing.theme-accent + .theme-spacing.theme-accent {
+			padding-top: calc(var(--spacing) * 10);
+		}
+
+		.theme-spacing.theme-light:has(+ .theme-spacing.theme-light),
+		.theme-spacing.theme-dark:has(+ .theme-spacing.theme-dark),
+		.theme-spacing.theme-accent:has(+ .theme-spacing.theme-accent) {
+			padding-bottom: calc(var(--spacing) * 10);
+		}
+	}
+}

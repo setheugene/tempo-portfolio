@@ -71,6 +71,10 @@ export default defineConfig({
 			input: [
 				path.join(root, 'assets/js/app.js'),
 				path.join(root, 'assets/css/app.css'),
+				path.join(root, 'assets/css/admin-fields.css'),
+				path.join(root, 'assets/js/admin/fields.js'),
+				path.join(root, 'assets/css/admin-image-crop.css'),
+				path.join(root, 'assets/js/admin/image-crop.js'),
 				...getComponentEntries(),
 			],
 		},

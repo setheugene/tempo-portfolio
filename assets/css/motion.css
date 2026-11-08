@@ -1,0 +1,66 @@
+/**
+ * Fade-up reveal timing. The only thing a client fork should need to
+ * touch to change the feel of the effect site-wide (see
+ * assets/js/animate.js for the mechanism itself, which reads these
+ * via the CSS below rather than hardcoding any values in JS).
+ */
+:root {
+	--motion-fade-distance: 10px;
+	--motion-fade-duration: 600ms;
+	--motion-fade-easing: ease-out;
+}
+
+/**
+ * .fade-in is the opt-in marker — add it to a specific piece of
+ * CONTENT (a heading, a paragraph, a card's text) to have it fade up
+ * into view; leave it off anything that shouldn't animate. Deliberately
+ * never put on a component's own root/background element or on an
+ * <img> — a section's background color/image should already be solid
+ * the instant it's on screen, only the content sitting on top of it
+ * fades in. See CLAUDE.md's "Motion" section for the per-component
+ * placement convention.
+ *
+ * .fade-in alone does nothing — it only hides its element once the
+ * inline script in inc/enqueue.php's wp_head hook has added
+ * "js-fade-ready" to <html>, which happens synchronously before
+ * <body> paints. That's what makes this flash-free in both
+ * directions: without JS (or with prefers-reduced-motion), the class
+ * never appears, so .fade-in content never leaves its normal visible
+ * default at any point — no invisible-content wait. With JS, content
+ * starts hidden from its very first paint, so assets/js/animate.js
+ * only ever needs to reveal it — never hide already-visible content a
+ * moment after the fact, which is what used to cause a visible
+ * fade-out flash before this landed.
+ *
+ * This is a one-time reveal triggered once per element, not a
+ * continuously scroll-linked effect — see CLAUDE.md's "Motion" section
+ * for why that distinction matters on this project.
+ */
+@layer components {
+	html.js-fade-ready .fade-in {
+		opacity: 0;
+		transform: translateY(var(--motion-fade-distance));
+		transition:
+			opacity var(--motion-fade-duration) var(--motion-fade-easing),
+			transform var(--motion-fade-duration) var(--motion-fade-easing);
+	}
+
+	html.js-fade-ready .fade-in[data-animate='visible'] {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/**
+ * Defense in depth: the inline script in inc/enqueue.php already skips
+ * adding "js-fade-ready" when prefers-reduced-motion is set, so this
+ * shouldn't normally matter — but if that class were ever present
+ * anyway, this guarantees no motion and no invisible-content wait.
+ */
+@media (prefers-reduced-motion: reduce) {
+	html.js-fade-ready .fade-in {
+		opacity: 1 !important;
+		transform: none !important;
+		transition: none !important;
+	}
+}
