@@ -17,16 +17,22 @@
  */
 
 :root {
-	--hex-codes-dark-1: #1D3A2A;
-	--hex-codes-light-1: #F5F0E8;
-	--hex-codes-light-2: #E8F5E2;
+	/* Synced from the Figma "Portfolio" variables export ("Mode 1"
+	   collection), 2026-12-12. Figma's overlay-20/50/80 swatches are
+	   deliberately not mirrored here: image overlays use Tailwind's
+	   built-in black (e.g. bg-black/50), never a token (see CLAUDE.md). */
+	--hex-codes-black: #000000;
+	--hex-codes-charcoal: #2B2622;
+	--hex-codes-dark-1: #165480;
+	--hex-codes-light-1: #EEF2F8;
+	--hex-codes-light-2: #C8C8C8;
 	--hex-codes-light-3: #C9D8C5;
-	--hex-codes-mid-1: #4F6B5A;
-	--hex-codes-mid-2: #4F6255;
+	--hex-codes-mid-1: #2992D8;
+	--hex-codes-mid-2: #F1F8FC;
 	--hex-codes-white: #FFFFFF;
-	--hex-codes-accent-1: #D95F2B;
-	--hex-codes-accent-2: #B84A1F;
+	--hex-codes-accent-1: #D99A2B;
+	--hex-codes-accent-2: #C13B33;
 	--hex-codes-status-success: #4F7D4A;
-	--hex-codes-status-warning: #C58A32;
-	--hex-codes-status-danger: #B84232;
+	--hex-codes-status-warning: #D99A2B;
+	--hex-codes-status-error: #C13B33;
 }

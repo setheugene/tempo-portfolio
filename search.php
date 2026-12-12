@@ -10,7 +10,7 @@ get_header();
 
 <main id="primary" class="site-main">
 	<?php if ( have_posts() ) : ?>
-		<h1 class="mx-auto max-w-3xl px-4 pt-16 text-2xl font-bold">
+		<h1 class="mx-auto max-w-3xl px-4 pt-16 text-heading-5">
 			<?php
 			printf(
 				/* translators: %s: search query */

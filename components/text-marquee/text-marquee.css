@@ -1,0 +1,61 @@
+/**
+ * Scoped CSS for the Text Marquee component.
+ *
+ * Pure-CSS infinite loop: .tempo-marquee-track holds two identical
+ * .tempo-marquee-set lists and slides from 0 (the first set in view)
+ * to -50% (the second set in view), which reads as continuous
+ * right-to-left motion. Each set carries its own trailing 32px
+ * (pe-8 in markup), so the halfway point lands exactly on the seam.
+ * --tempo-marquee-duration is set inline by text-marquee.php so speed
+ * stays constant however many terms there are.
+ *
+ * This is a self-running animation, not scroll-linked motion, so it
+ * doesn't conflict with the theme's no-parallax rule (CLAUDE.md).
+ */
+.tempo-marquee-track {
+	animation: tempo-marquee-scroll var(--tempo-marquee-duration, 40s) linear infinite;
+}
+
+/* Let a reader stop it to read a term. */
+.tempo-text-marquee:hover .tempo-marquee-track {
+	animation-play-state: paused;
+}
+
+@keyframes tempo-marquee-scroll {
+	from {
+		transform: translateX(0);
+	}
+
+	to {
+		transform: translateX(-50%);
+	}
+}
+
+/*
+ * Reduced motion: no animation. Show each term once, wrapped and
+ * centered, and drop every repeat (they only exist to fill the loop).
+ */
+@media (prefers-reduced-motion: reduce) {
+	.tempo-marquee-track {
+		animation: none;
+		width: auto;
+		justify-content: center;
+		padding-inline: 1rem;
+	}
+
+	.tempo-marquee-set {
+		flex-wrap: wrap;
+		justify-content: center;
+		row-gap: 0.5rem;
+		padding-inline-end: 0;
+	}
+
+	.tempo-text-marquee [data-marquee-repeat] {
+		display: none;
+	}
+
+	/* No dot after the final term once it's not looping. */
+	.tempo-marquee-set > li:not([data-marquee-repeat]):nth-last-child(1 of :not([data-marquee-repeat])) > span[aria-hidden] {
+		display: none;
+	}
+}

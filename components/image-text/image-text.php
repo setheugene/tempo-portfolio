@@ -45,11 +45,11 @@ $row_class = 'right' === $image_position ? 'md:flex-row-reverse' : 'md:flex-row'
 
 		<div class="fade-in w-full md:w-1/2">
 			<?php if ( $headline ) : ?>
-				<h2 class="text-3xl font-bold md:text-4xl"><?php echo esc_html( $headline ); ?></h2>
+				<h2><?php echo esc_html( $headline ); ?></h2>
 			<?php endif; ?>
 
 			<?php if ( $content ) : ?>
-				<div class="tempo-prose mt-4">
+				<div class="tempo-prose">
 					<?php
 					// apply_filters (not a raw echo) so shortcodes/embeds in the
 					// WYSIWYG content still process, matching core the_content()

@@ -12,7 +12,7 @@ if ( post_password_required() ) {
 
 <div id="comments" class="comments-area">
 	<?php if ( have_comments() ) : ?>
-		<h2 class="text-2xl font-bold">
+		<h2 class="text-heading-5">
 			<?php
 			printf(
 				/* translators: %s: number of comments */

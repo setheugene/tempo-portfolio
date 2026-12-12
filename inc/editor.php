@@ -1,7 +1,7 @@
 <?php
 /**
  * ACF WYSIWYG editor customization — adds a "Formats" TinyMCE dropdown
- * (Colors, Buttons) to ACF WYSIWYG fields only.
+ * (Typography, Color, Buttons) to ACF WYSIWYG fields only.
  *
  * @package Tempo
  */

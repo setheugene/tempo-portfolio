@@ -1,0 +1,58 @@
+/**
+ * Scoped CSS for the Home Hero component.
+ *
+ * Only what utilities can't express: the topo-lines mask
+ * and the scope-aware fade gradient. Side-by-side CTA buttons come from
+ * the WYSIWYG's Formats > Buttons > Button group (app.css), not here.
+ */
+
+/*
+ * Topographic lines. The SVG is used as a mask over a solid
+ * foreground-fill colour rather than as an <img>, so the lines follow
+ * whichever .theme-* scope the section is in instead of being
+ * hard-coded black. Sized/positioned relative to the section's width
+ * so the innermost ring stays centred behind the cutout image.
+ */
+.tempo-home-hero-topo {
+	aspect-ratio: 897 / 465;
+	width: 220%;
+	left: -60%;
+	bottom: -15%;
+	background-color: var(--color-foreground-fill);
+	mask: url('../../assets/img/home-hero-topo-lines.svg') center / 100% 100% no-repeat;
+}
+
+/*
+ * Fade sits over the lines and under the content + image. The Figma
+ * values (solid -> 90% -> 0%) are expressed with color-mix() off
+ * background-fill instead of literal white, so a dark/accent scope
+ * fades into its own background. Top-to-bottom on mobile (stacked
+ * layout, copy on top); left-to-right from md up.
+ */
+.tempo-home-hero-fade {
+	background: linear-gradient(
+		180deg,
+		var(--color-background-fill) 0%,
+		color-mix(in srgb, var(--color-background-fill) 90%, transparent) 49.62%,
+		transparent 100%
+	);
+}
+
+@media (min-width: 48rem) {
+	.tempo-home-hero-topo {
+		width: 108%;
+		left: 9%;
+		top: 50%;
+		bottom: auto;
+		transform: translateY(-54%);
+	}
+
+	.tempo-home-hero-fade {
+		background: linear-gradient(
+			90deg,
+			var(--color-background-fill) 0%,
+			color-mix(in srgb, var(--color-background-fill) 90%, transparent) 49.62%,
+			transparent 100%
+		);
+	}
+}

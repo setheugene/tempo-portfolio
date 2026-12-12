@@ -22,27 +22,16 @@
 
 /**
  * The "Style" field's button-group buttons (see tempo_style_field() in
- * inc/fields.php) — preview each button using the exact primitive pair
- * its .theme-* scope resolves background-fill/foreground-fill to (see
- * CLAUDE.md's "Theme scopes" section): light is un-scoped :root,
- * dark's pair is the same as --color-primary/-foreground, and accent's
- * is the same as --color-accent/-foreground. Reusing tokens.css's
- * existing pairs here (instead of re-deriving the mapping) keeps this
- * in sync automatically if those tokens ever change.
+ * inc/fields.php) — preview each button in the real colors its scope
+ * resolves to. assets/js/admin/fields.js tags each button's <label>
+ * with its own .theme-{light|dark|accent} class, so the -fill tokens
+ * below pick up that scope's actual values from the theme-*.css files
+ * imported above — nothing here re-derives the mapping, so the preview
+ * can't drift from the front end.
  */
-.tempo-style-field .acf-button-group label:has(input[value='light']) {
-	background: var(--color-background);
-	color: var(--color-foreground);
-}
-
-.tempo-style-field .acf-button-group label:has(input[value='dark']) {
-	background: var(--color-primary);
-	color: var(--color-primary-foreground);
-}
-
-.tempo-style-field .acf-button-group label:has(input[value='accent']) {
-	background: var(--color-accent);
-	color: var(--color-accent-foreground);
+.tempo-style-field .acf-button-group label {
+	background: var(--color-background-fill);
+	color: var(--color-foreground-fill);
 }
 
 /* Preserve a visible "currently selected" indicator now that each
@@ -76,11 +65,19 @@
 /**
  * Real .tempo-prose typography + Style-field-driven scope color inside
  * a WYSIWYG's TinyMCE iframe (assets/js/admin/fields.js applies both
- * classes to the iframe's own <body>). Scoped to `body` specifically —
+ * classes to the iframe's own <body>). Unlayered on purpose: WP's own
+ * editor stylesheet (wp-includes/.../wordpress/wp-content.css) sets
+ * body font/color unlayered too, which beats anything in app.css's
+ * @layer base, so the body-level font has to be restated here.
+ * Headings need nothing extra: wp-content.css doesn't style them, so
+ * app.css's h1-h6 rules apply as-is. Scoped to `body` specifically —
  * the front end's .tempo-prose is always a wrapping <div>, so this
  * never matches there.
  */
 body.tempo-prose {
 	background: var(--color-background-fill);
 	color: var(--color-foreground-fill);
+	font-family: var(--font-sans);
+	font-size: var(--text-paragraph);
+	line-height: var(--text-paragraph--line-height);
 }

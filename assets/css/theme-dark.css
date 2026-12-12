@@ -5,23 +5,61 @@
  * Every value here references assets/css/primitives.css directly, same
  * as theme-light.css/theme-accent.css — this file never reads
  * tokens.css, so it stays fully self-contained.
+ *
+ * Mapped from the Figma "Dark" mode (2026-12-12): background-fill,
+ * text-body, accents-border, primary-button-* (white button, dark-1
+ * text), secondary-button-static. Figma's hyperlink-hover was an
+ * unfilled placeholder (#fff, same as static), so hover uses accent-1
+ * to give visible feedback against the dark-1 background.
  */
 
 .theme-dark {
-	--color-primary-fill: var(--hex-codes-dark-1);
-	--color-primary-foreground-fill: var(--hex-codes-light-1);
-	--color-secondary-fill: var(--hex-codes-mid-1);
-	--color-secondary-foreground-fill: var(--hex-codes-white);
+	--color-primary-fill: var(--hex-codes-white);
+	--color-primary-foreground-fill: var(--hex-codes-dark-1);
+	--color-secondary-fill: var(--hex-codes-white);
+	--color-secondary-foreground-fill: var(--hex-codes-dark-1);
 	--color-accent-fill: var(--hex-codes-accent-1);
-	--color-accent-foreground-fill: var(--hex-codes-white);
+	--color-accent-foreground-fill: var(--hex-codes-charcoal);
 	--color-hyperlink-static-fill: var(--hex-codes-white);
-	--color-hyperlink-hover-fill: var(--hex-codes-accent-2);
+	--color-hyperlink-hover-fill: var(--hex-codes-accent-1);
 	--color-background-fill: var(--hex-codes-dark-1);
-	--color-foreground-fill: var(--hex-codes-light-1);
+	--color-foreground-fill: var(--hex-codes-white);
 	--color-muted-fill: color-mix(in oklab, var(--hex-codes-dark-1) 88%, white);
-	--color-muted-foreground-fill: color-mix(in oklab, var(--hex-codes-light-1) 65%, var(--hex-codes-dark-1));
-	--color-border-fill: color-mix(in oklab, var(--hex-codes-dark-1) 75%, white);
+	--color-muted-foreground-fill: color-mix(in oklab, var(--hex-codes-white) 75%, var(--hex-codes-dark-1));
+	--color-border-fill: var(--hex-codes-light-1);
 	--color-success-fill: var(--hex-codes-status-success);
 	--color-warning-fill: var(--hex-codes-status-warning);
-	--color-danger-fill: var(--hex-codes-status-danger);
+	--color-danger-fill: var(--hex-codes-status-error);
+
+	/* Typography / surfaces (Figma text-heading, text-keyphrase, background-fill-hover) */
+	--color-heading-fill: var(--hex-codes-white);
+	--color-keyphrase-fill: var(--hex-codes-white);
+	--color-background-hover-fill: color-mix(in oklab, var(--hex-codes-dark-1) 88%, white);
+
+	/* Icons (Figma icons-static/-hover) */
+	--color-icon-fill: var(--hex-codes-white);
+	--color-icon-hover-fill: var(--hex-codes-white);
+
+	/* Buttons — read by buttons.css (Figma primary-button-*, ghost-button-*) */
+	--color-button-primary-fill: var(--hex-codes-white);
+	--color-button-primary-hover-fill: var(--hex-codes-mid-1);
+	--color-button-primary-foreground-fill: var(--hex-codes-dark-1);
+	--color-button-primary-foreground-hover-fill: var(--hex-codes-white);
+	--color-button-ghost-border-fill: var(--hex-codes-white);
+	--color-button-ghost-foreground-fill: var(--hex-codes-white);
+	--color-button-ghost-hover-fill: var(--hex-codes-white);
+	--color-button-ghost-border-hover-fill: var(--hex-codes-dark-1);
+	--color-button-ghost-foreground-hover-fill: var(--hex-codes-dark-1);
+
+	/* Pills, slider arrows, social buttons (Figma pill-*, slider-button-*, social-buttons-*) */
+	--color-pill-fill: var(--hex-codes-light-1);
+	--color-pill-foreground-fill: var(--hex-codes-charcoal);
+	--color-slider-button-fill: var(--hex-codes-light-1);
+	--color-slider-button-hover-fill: var(--hex-codes-status-success);
+	--color-slider-button-foreground-fill: var(--hex-codes-charcoal);
+	--color-slider-button-foreground-hover-fill: var(--hex-codes-white);
+	--color-social-button-fill: var(--hex-codes-white);
+	--color-social-button-hover-fill: var(--hex-codes-dark-1);
+	--color-social-button-foreground-fill: var(--hex-codes-dark-1);
+	--color-social-button-foreground-hover-fill: var(--hex-codes-white);
 }

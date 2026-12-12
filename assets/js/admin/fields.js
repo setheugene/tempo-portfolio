@@ -22,6 +22,19 @@ function setThemeClass( editor, value ) {
 }
 
 /**
+ * Give each Style button's <label> its own scope class, so
+ * admin-fields.css can preview it with that scope's real -fill tokens.
+ */
+function tagStyleButtons( field ) {
+	field.$el.find( '.acf-button-group label' ).each( function () {
+		const value = this.querySelector( 'input' )?.value;
+		if ( value ) {
+			this.classList.add( 'theme-' + value );
+		}
+	} );
+}
+
+/**
  * Sync every WYSIWYG editor inside $row to that row's Style field
  * value, for whichever of those editors have already finished
  * initializing (others are caught separately by wysiwyg_tinymce_init).
@@ -62,6 +75,7 @@ acf.addAction( 'wysiwyg_tinymce_init', ( editor, id, settings, field ) => {
 		if ( field.get( 'name' ) !== 'style' ) {
 			return;
 		}
+		tagStyleButtons( field );
 		syncRow( field.$el.closest( '.layout' ) );
 	} );
 } );

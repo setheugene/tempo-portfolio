@@ -40,11 +40,11 @@ $columns_class = match ( $columns ) {
 	<?php if ( $headline || $subheadline ) : ?>
 		<div class="fade-in mx-auto mb-12 max-w-2xl text-center">
 			<?php if ( $headline ) : ?>
-				<h2 class="text-3xl font-bold md:text-4xl"><?php echo esc_html( $headline ); ?></h2>
+				<h2><?php echo esc_html( $headline ); ?></h2>
 			<?php endif; ?>
 
 			<?php if ( $subheadline ) : ?>
-				<p class="mt-4 text-lg text-muted-foreground-fill"><?php echo esc_html( $subheadline ); ?></p>
+				<p class="text-lg text-muted-foreground-fill"><?php echo esc_html( $subheadline ); ?></p>
 			<?php endif; ?>
 		</div>
 	<?php endif; ?>
@@ -70,13 +70,13 @@ $columns_class = match ( $columns ) {
 
 					<div class="fade-in <?php echo empty( $feature['icon'] ) ? '' : 'mt-4'; ?>">
 						<?php if ( ! empty( $feature['title'] ) ) : ?>
-							<h3 class="text-xl font-semibold">
+							<h3 class="text-heading-6">
 								<?php echo esc_html( $feature['title'] ); ?>
 							</h3>
 						<?php endif; ?>
 
 						<?php if ( ! empty( $feature['description'] ) ) : ?>
-							<p class="mt-2 text-muted-foreground-fill"><?php echo esc_html( $feature['description'] ); ?></p>
+							<p class="text-muted-foreground-fill"><?php echo esc_html( $feature['description'] ); ?></p>
 						<?php endif; ?>
 					</div>
 				</div>

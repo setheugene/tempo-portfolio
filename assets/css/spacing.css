@@ -61,3 +61,53 @@
 		}
 	}
 }
+
+/**
+ * Text flow spacing. Every block of text gets 20px below it, except
+ * the last one in its container; a button gets 32px between itself and
+ * the text above it.
+ *
+ * Scoped to .site-main (page content) and .tempo-prose (also the
+ * WYSIWYG iframe's <body>, so the editor preview matches), never the
+ * header/footer/nav chrome. Base layer + :where(), so any Tailwind
+ * utility on an element (mb-0, mt-6, ...) still overrides it.
+ *
+ * Buttons come in two shapes: a .tempo-btn element directly after the
+ * text (component templates, e.g. hero.php), or WYSIWYG output, where
+ * buttons are links inside their own <p>. The second shape relies on
+ * normal block-flow margin collapsing (the text's 20px collapses into
+ * the button paragraph's 32px), because zeroing the text's margin
+ * instead would need :has() nested inside :has(), which CSS doesn't
+ * allow. Every .tempo-prose container is block flow, so it holds.
+ */
+@layer base {
+	:where(.site-main, .tempo-prose) :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, address, table) {
+		margin-block: 0 20px;
+	}
+
+	:where(.site-main, .tempo-prose) :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, address, table):last-child {
+		margin-block-end: 0;
+	}
+
+	/* Button element right after text (works in flex columns too). */
+	:where(.site-main, .tempo-prose) :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, address, table):has(+ .tempo-btn) {
+		margin-block-end: 0;
+	}
+
+	:where(.site-main, .tempo-prose) :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, address, table) + :where(.tempo-btn) {
+		margin-block-start: 32px;
+	}
+
+	/* WYSIWYG: a paragraph holding buttons, after any text. */
+	:where(.site-main, .tempo-prose) :where(p:has(> .tempo-btn)):not(:first-child) {
+		margin-block-start: 32px;
+	}
+
+	/* ...but a second button paragraph right after another sits at the
+	   normal 20px, since there's no text between them. The trailing
+	   selector is deliberately outside :where() so it out-specifies
+	   the :not(:first-child) rule above. */
+	:where(.site-main, .tempo-prose) :where(p:has(> .tempo-btn)) + p:has(> .tempo-btn) {
+		margin-block-start: 0;
+	}
+}

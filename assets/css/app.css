@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/sora';
 @import './primitives.css';
 @import './tokens.css';
 @import './theme-light.css';
@@ -16,6 +18,65 @@
 		background-color: var(--color-background);
 		color: var(--color-foreground);
 		font-family: var(--font-sans);
+		font-size: var(--text-paragraph);
+		line-height: var(--text-paragraph--line-height);
+	}
+
+	/*
+	 * Figma text styles (tokens.css type scale). Base layer, so a
+	 * text-heading-* utility on the element still wins: use one when
+	 * an element's semantic level and visual size differ (e.g. a card
+	 * title that's an h3 but styled as heading-6).
+	 */
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-family: var(--font-heading);
+	}
+
+	h1 {
+		font-size: var(--text-heading-1);
+		line-height: var(--text-heading-1--line-height);
+		font-weight: var(--text-heading-1--font-weight);
+		letter-spacing: var(--text-heading-1--letter-spacing);
+	}
+
+	h2 {
+		font-size: var(--text-heading-2);
+		line-height: var(--text-heading-2--line-height);
+		font-weight: var(--text-heading-2--font-weight);
+		letter-spacing: var(--text-heading-2--letter-spacing);
+	}
+
+	h3 {
+		font-size: var(--text-heading-3);
+		line-height: var(--text-heading-3--line-height);
+		font-weight: var(--text-heading-3--font-weight);
+		letter-spacing: var(--text-heading-3--letter-spacing);
+	}
+
+	h4 {
+		font-size: var(--text-heading-4);
+		line-height: var(--text-heading-4--line-height);
+		font-weight: var(--text-heading-4--font-weight);
+		letter-spacing: var(--text-heading-4--letter-spacing);
+	}
+
+	h5 {
+		font-size: var(--text-heading-5);
+		line-height: var(--text-heading-5--line-height);
+		font-weight: var(--text-heading-5--font-weight);
+		letter-spacing: var(--text-heading-5--letter-spacing);
+	}
+
+	h6 {
+		font-size: var(--text-heading-6);
+		line-height: var(--text-heading-6--line-height);
+		font-weight: var(--text-heading-6--font-weight);
+		letter-spacing: var(--text-heading-6--letter-spacing);
 	}
 
 	a {
@@ -35,30 +96,8 @@
 	 * scoped CSS) because both the Text Block component and single.php
 	 * post content need it.
 	 */
-	.tempo-prose :where(h2) {
-		margin-top: calc(var(--spacing) * 10);
-		margin-bottom: calc(var(--spacing) * 4);
-		font-size: var(--text-3xl);
-		line-height: var(--text-3xl--line-height);
-		font-weight: var(--font-weight-bold);
-	}
-
-	.tempo-prose :where(h3) {
-		margin-top: calc(var(--spacing) * 8);
-		margin-bottom: calc(var(--spacing) * 3);
-		font-size: var(--text-2xl);
-		line-height: var(--text-2xl--line-height);
-		font-weight: var(--font-weight-semibold);
-	}
-
-	.tempo-prose :where(p) {
-		margin-bottom: calc(var(--spacing) * 4);
-		font-size: var(--text-base);
-		line-height: var(--leading-relaxed);
-	}
-
+	/* Vertical spacing between text blocks: spacing.css's text-flow rules. */
 	.tempo-prose :where(ul, ol) {
-		margin-bottom: calc(var(--spacing) * 4);
 		padding-left: calc(var(--spacing) * 6);
 	}
 
@@ -98,10 +137,148 @@
 	}
 
 	/*
-	 * WYSIWYG "Formats" > Colors options (inc/editor.php,
-	 * assets/js/admin/tinymce-formats.js). -fill tokens, not the flat
-	 * ones, so colored text stays correct if a Text Block ever sits
-	 * inside a .theme-dark/.theme-accent section.
+	 * WYSIWYG "Formats" > Buttons > Button group: the <p> holding the
+	 * buttons becomes a flex row with a 20px gap (wrapping if it runs
+	 * out of room), and a stacked column below sm (640px). Flex ignores
+	 * text-align, so the editor's align buttons (inline text-align on
+	 * the <p>) are mapped onto justify/align here.
+	 */
+	.tempo-prose :where(p.tempo-btn-group) {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 20px;
+	}
+
+	.tempo-prose :where(p.tempo-btn-group[style*="text-align: center"]) {
+		align-items: center;
+		justify-content: center;
+	}
+
+	.tempo-prose :where(p.tempo-btn-group[style*="text-align: right"]) {
+		align-items: flex-end;
+		justify-content: flex-end;
+	}
+
+	@media (min-width: 40rem) {
+		.tempo-prose :where(p.tempo-btn-group) {
+			flex-direction: row;
+			flex-wrap: wrap;
+			align-items: center;
+		}
+	}
+
+	/*
+	 * WYSIWYG "Formats" > Typography options (inc/editor.php,
+	 * assets/js/admin/tinymce-formats.js). Restyles a block without
+	 * changing its tag, e.g. an h1 that looks like Heading Two. In the
+	 * components layer, so these beat the base-layer h1-h6 rules.
+	 */
+	.tempo-prose :where(.tempo-type-heading-1) {
+		font-family: var(--font-heading);
+		font-size: var(--text-heading-1);
+		line-height: var(--text-heading-1--line-height);
+		font-weight: var(--text-heading-1--font-weight);
+		letter-spacing: var(--text-heading-1--letter-spacing);
+	}
+
+	.tempo-prose :where(.tempo-type-heading-2) {
+		font-family: var(--font-heading);
+		font-size: var(--text-heading-2);
+		line-height: var(--text-heading-2--line-height);
+		font-weight: var(--text-heading-2--font-weight);
+		letter-spacing: var(--text-heading-2--letter-spacing);
+	}
+
+	.tempo-prose :where(.tempo-type-heading-3) {
+		font-family: var(--font-heading);
+		font-size: var(--text-heading-3);
+		line-height: var(--text-heading-3--line-height);
+		font-weight: var(--text-heading-3--font-weight);
+		letter-spacing: var(--text-heading-3--letter-spacing);
+	}
+
+	.tempo-prose :where(.tempo-type-heading-4) {
+		font-family: var(--font-heading);
+		font-size: var(--text-heading-4);
+		line-height: var(--text-heading-4--line-height);
+		font-weight: var(--text-heading-4--font-weight);
+		letter-spacing: var(--text-heading-4--letter-spacing);
+	}
+
+	.tempo-prose :where(.tempo-type-heading-5) {
+		font-family: var(--font-heading);
+		font-size: var(--text-heading-5);
+		line-height: var(--text-heading-5--line-height);
+		font-weight: var(--text-heading-5--font-weight);
+		letter-spacing: var(--text-heading-5--letter-spacing);
+	}
+
+	.tempo-prose :where(.tempo-type-heading-6) {
+		font-family: var(--font-heading);
+		font-size: var(--text-heading-6);
+		line-height: var(--text-heading-6--line-height);
+		font-weight: var(--text-heading-6--font-weight);
+		letter-spacing: var(--text-heading-6--letter-spacing);
+	}
+
+	.tempo-prose :where(.tempo-type-paragraph) {
+		font-family: var(--font-sans);
+		font-size: var(--text-paragraph);
+		line-height: var(--text-paragraph--line-height);
+		font-weight: 400;
+		letter-spacing: normal;
+	}
+
+	.tempo-prose :where(.tempo-type-paragraph-lg) {
+		font-family: var(--font-sans);
+		font-size: var(--text-paragraph-lg);
+		line-height: var(--text-paragraph-lg--line-height);
+		font-weight: 400;
+		letter-spacing: normal;
+	}
+
+	.tempo-prose :where(.tempo-type-paragraph-lg-bold) {
+		font-family: var(--font-sans);
+		font-size: var(--text-paragraph-lg);
+		line-height: var(--text-paragraph-lg--line-height);
+		font-weight: var(--font-weight-bold);
+		letter-spacing: normal;
+	}
+
+	.tempo-prose :where(.tempo-type-paragraph-sm) {
+		font-family: var(--font-heading);
+		font-size: var(--text-paragraph-sm);
+		line-height: var(--text-paragraph-sm--line-height);
+		font-weight: 400;
+		letter-spacing: normal;
+	}
+
+	/*
+	 * WYSIWYG "Formats" > Color options (inc/editor.php,
+	 * assets/js/admin/tinymce-formats.js): fixed palette swatches,
+	 * same color in every scope. Menu labels: White, Charcoal, Blue
+	 * (dark-1), Light Blue (mid-1).
+	 */
+	.tempo-prose :where(.tempo-text-white) {
+		color: var(--color-swatch-white);
+	}
+
+	.tempo-prose :where(.tempo-text-charcoal) {
+		color: var(--color-swatch-charcoal);
+	}
+
+	.tempo-prose :where(.tempo-text-dark-1) {
+		color: var(--color-swatch-dark-1);
+	}
+
+	.tempo-prose :where(.tempo-text-mid-1) {
+		color: var(--color-swatch-mid-1);
+	}
+
+	/*
+	 * Legacy: the earlier Colors-menu options. No longer in the menu,
+	 * kept so content saved with them still renders.
 	 */
 	.tempo-prose :where(.tempo-text-primary) {
 		color: var(--color-primary-fill);

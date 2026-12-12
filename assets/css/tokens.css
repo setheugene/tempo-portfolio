@@ -22,35 +22,96 @@
 
 @theme {
 	--color-primary: var(--hex-codes-dark-1);
-	--color-primary-foreground: var(--hex-codes-light-1);
+	--color-primary-foreground: var(--hex-codes-white);
 
-	--color-secondary: var(--hex-codes-mid-1);
+	--color-secondary: var(--hex-codes-charcoal);
 	--color-secondary-foreground: var(--hex-codes-white);
 
 	--color-accent: var(--hex-codes-accent-1);
-	--color-accent-foreground: var(--hex-codes-white);
+	--color-accent-foreground: var(--hex-codes-charcoal);
 
 	/* Kept separate from --color-primary/--color-accent so a client fork can
 	   pick a hyperlink color that stays visible against every .theme-* surface
 	   a link might land on (light, dark, or accent), independent of whatever
 	   the brand primary/accent happen to be. */
-	--color-hyperlink-static: var(--hex-codes-accent-1);
-	--color-hyperlink-hover: var(--hex-codes-accent-2);
+	--color-hyperlink-static: var(--hex-codes-dark-1);
+	--color-hyperlink-hover: var(--hex-codes-mid-1);
 
-	--color-background: var(--hex-codes-light-1);
-	--color-foreground: var(--hex-codes-dark-1);
+	--color-background: var(--hex-codes-white);
+	--color-foreground: var(--hex-codes-charcoal);
 
-	--color-muted: var(--hex-codes-light-2);
-	--color-muted-foreground: var(--hex-codes-mid-2);
+	--color-muted: var(--hex-codes-mid-2);
+	--color-muted-foreground: color-mix(in oklab, var(--hex-codes-charcoal) 75%, var(--hex-codes-white));
 
-	--color-border: var(--hex-codes-light-3);
+	--color-border: var(--hex-codes-charcoal);
 
 	--color-success: var(--hex-codes-status-success);
 	--color-warning: var(--hex-codes-status-warning);
-	--color-danger: var(--hex-codes-status-danger);
+	--color-danger: var(--hex-codes-status-error);
 
-	--font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+	/* Fixed text swatches for the WYSIWYG "Formats" > Color menu
+	   (assets/js/admin/tinymce-formats.js). Deliberately not
+	   scope-aware: an editor picking "White" means white everywhere.
+	   Named by primitive slot, not hue, to match the saved
+	   .tempo-text-* class names. */
+	--color-swatch-white: var(--hex-codes-white);
+	--color-swatch-charcoal: var(--hex-codes-charcoal);
+	--color-swatch-dark-1: var(--hex-codes-dark-1);
+	--color-swatch-mid-1: var(--hex-codes-mid-1);
+
+	/* Self-hosted via Fontsource (imported in app.css) — no Google
+	   Fonts CDN request. To swap a client fork's fonts, change the
+	   @fontsource-variable/* imports in app.css and these two names. */
+	--font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+	--font-heading: 'Sora Variable', 'Sora', ui-sans-serif, system-ui, sans-serif;
 	--font-serif: 'Source Serif 4', ui-serif, Georgia, serif;
+
+	/* Type scale, from the Figma "Portfolio" text styles export
+	   (2026-12-12). Each becomes a text-* utility that sets size,
+	   line-height, weight and tracking together (text-heading-2,
+	   text-paragraph-lg, ...); app.css's base layer applies
+	   heading-1..6 to h1..h6 and paragraph to body. Line heights are
+	   Figma's px values as unitless ratios. Figma only gives desktop
+	   sizes; heading-2..5 shrink fluidly from a mobile floor at a
+	   375px viewport to the exact Figma size at 1280px and up.
+
+	   Heading One is deliberately small: it's the design's SEO
+	   keyphrase/eyebrow style, not a display title. Give a large
+	   page-title h1 a text-heading-2/-3 utility instead.
+
+	   Paragraph Small is Sora in Figma: pair it with font-heading
+	   (text-paragraph-sm font-heading). Paragraph Large Bold is
+	   text-paragraph-lg font-bold. */
+	--text-heading-1: 1rem;
+	--text-heading-1--line-height: 1.1875;
+	--text-heading-1--font-weight: 400;
+	--text-heading-1--letter-spacing: 0.03125rem;
+	--text-heading-2: clamp(2.5rem, 1.878rem + 2.652vw, 4rem);
+	--text-heading-2--line-height: 1.203;
+	--text-heading-2--letter-spacing: 0;
+	--text-heading-2--font-weight: 600;
+	--text-heading-3: clamp(2.25rem, 1.939rem + 1.326vw, 3rem);
+	--text-heading-3--line-height: 1.198;
+	--text-heading-3--letter-spacing: 0;
+	--text-heading-3--font-weight: 600;
+	--text-heading-4: clamp(1.875rem, 1.616rem + 1.105vw, 2.5rem);
+	--text-heading-4--line-height: 1.2;
+	--text-heading-4--letter-spacing: 0;
+	--text-heading-4--font-weight: 600;
+	--text-heading-5: clamp(1.625rem, 1.47rem + 0.663vw, 2rem);
+	--text-heading-5--line-height: 1.234;
+	--text-heading-5--letter-spacing: 0;
+	--text-heading-5--font-weight: 700;
+	--text-heading-6: 1.25rem;
+	--text-heading-6--line-height: 1.2;
+	--text-heading-6--letter-spacing: 0;
+	--text-heading-6--font-weight: 600;
+	--text-paragraph: 1rem;
+	--text-paragraph--line-height: 1.1875;
+	--text-paragraph-lg: 1.125rem;
+	--text-paragraph-lg--line-height: 1.194;
+	--text-paragraph-sm: 0.875rem;
+	--text-paragraph-sm--line-height: 1.214;
 
 	--radius-sm: 0.25rem;
 	--radius-md: 0.5rem;
@@ -62,19 +123,51 @@
 	   section for why these two files intentionally duplicate each
 	   other instead of one referencing the other). */
 	--color-primary-fill: var(--hex-codes-dark-1);
-	--color-primary-foreground-fill: var(--hex-codes-light-1);
-	--color-secondary-fill: var(--hex-codes-mid-1);
+	--color-primary-foreground-fill: var(--hex-codes-white);
+	--color-secondary-fill: var(--hex-codes-charcoal);
 	--color-secondary-foreground-fill: var(--hex-codes-white);
 	--color-accent-fill: var(--hex-codes-accent-1);
-	--color-accent-foreground-fill: var(--hex-codes-white);
-	--color-hyperlink-static-fill: var(--hex-codes-accent-1);
-	--color-hyperlink-hover-fill: var(--hex-codes-accent-2);
-	--color-background-fill: var(--hex-codes-light-1);
-	--color-foreground-fill: var(--hex-codes-dark-1);
-	--color-muted-fill: var(--hex-codes-light-2);
-	--color-muted-foreground-fill: var(--hex-codes-mid-2);
-	--color-border-fill: var(--hex-codes-light-3);
+	--color-accent-foreground-fill: var(--hex-codes-charcoal);
+	--color-hyperlink-static-fill: var(--hex-codes-dark-1);
+	--color-hyperlink-hover-fill: var(--hex-codes-mid-1);
+	--color-background-fill: var(--hex-codes-white);
+	--color-foreground-fill: var(--hex-codes-charcoal);
+	--color-muted-fill: var(--hex-codes-mid-2);
+	--color-muted-foreground-fill: color-mix(in oklab, var(--hex-codes-charcoal) 75%, var(--hex-codes-white));
+	--color-border-fill: var(--hex-codes-charcoal);
 	--color-success-fill: var(--hex-codes-status-success);
 	--color-warning-fill: var(--hex-codes-status-warning);
-	--color-danger-fill: var(--hex-codes-status-danger);
+	--color-danger-fill: var(--hex-codes-status-error);
+
+	/* Typography / surfaces (Figma text-heading, text-keyphrase, background-fill-hover) */
+	--color-heading-fill: var(--hex-codes-black);
+	--color-keyphrase-fill: var(--hex-codes-dark-1);
+	--color-background-hover-fill: var(--hex-codes-mid-2);
+
+	/* Icons (Figma icons-static/-hover) */
+	--color-icon-fill: var(--hex-codes-charcoal);
+	--color-icon-hover-fill: var(--hex-codes-charcoal);
+
+	/* Buttons — read by buttons.css (Figma primary-button-*, ghost-button-*) */
+	--color-button-primary-fill: var(--hex-codes-dark-1);
+	--color-button-primary-hover-fill: var(--hex-codes-mid-1);
+	--color-button-primary-foreground-fill: var(--hex-codes-white);
+	--color-button-primary-foreground-hover-fill: var(--hex-codes-white);
+	--color-button-ghost-border-fill: var(--hex-codes-dark-1);
+	--color-button-ghost-foreground-fill: var(--hex-codes-dark-1);
+	--color-button-ghost-hover-fill: var(--hex-codes-dark-1);
+	--color-button-ghost-border-hover-fill: var(--hex-codes-dark-1);
+	--color-button-ghost-foreground-hover-fill: var(--hex-codes-white);
+
+	/* Pills, slider arrows, social buttons (Figma pill-*, slider-button-*, social-buttons-*) */
+	--color-pill-fill: var(--hex-codes-dark-1);
+	--color-pill-foreground-fill: var(--hex-codes-white);
+	--color-slider-button-fill: var(--hex-codes-dark-1);
+	--color-slider-button-hover-fill: var(--hex-codes-status-success);
+	--color-slider-button-foreground-fill: var(--hex-codes-white);
+	--color-slider-button-foreground-hover-fill: var(--hex-codes-white);
+	--color-social-button-fill: var(--hex-codes-dark-1);
+	--color-social-button-hover-fill: var(--hex-codes-mid-1);
+	--color-social-button-foreground-fill: var(--hex-codes-white);
+	--color-social-button-foreground-hover-fill: var(--hex-codes-white);
 }

@@ -5,10 +5,11 @@
  *  - components/hero/hero.php's CTA link
  *
  * Plain CSS + var() only, no @apply (see CLAUDE.md coding standards).
- * References the raw --color-primary/--color-primary-foreground tokens,
- * NOT the *-fill scoped system in theme-scopes.css — a primary button
- * should look the same regardless of which .theme-* section it's in
- * (see theme-scopes.css's own doc comment).
+ * Reads the scoped --color-button-*-fill tokens (theme-light.css /
+ * theme-dark.css / theme-accent.css), so a button follows whichever
+ * .theme-* section it sits in — e.g. the Figma dark mode's white
+ * button with dark-1 text inside .theme-dark. Outside any .theme-*
+ * wrapper (e.g. the Hero) it gets the light scope via :root.
  */
 
 @layer components {
@@ -34,31 +35,33 @@
 	}
 
 	.tempo-btn:focus-visible {
-		outline: 2px solid var(--color-primary);
+		outline: 2px solid var(--color-button-primary-fill);
 		outline-offset: 2px;
 	}
 
 	.tempo-btn-primary {
-		background-color: var(--color-primary);
-		color: var(--color-primary-foreground);
+		background-color: var(--color-button-primary-fill);
+		color: var(--color-button-primary-foreground-fill);
 	}
 
 	@media (hover: hover) {
 		.tempo-btn-primary:hover {
-			background-color: color-mix(in oklab, var(--color-primary) 85%, black);
+			background-color: var(--color-button-primary-hover-fill);
+			color: var(--color-button-primary-foreground-hover-fill);
 		}
 	}
 
 	.tempo-btn-ghost {
 		background-color: transparent;
-		color: var(--color-primary);
-		border-color: var(--color-primary);
+		color: var(--color-button-ghost-foreground-fill);
+		border-color: var(--color-button-ghost-border-fill);
 	}
 
 	@media (hover: hover) {
 		.tempo-btn-ghost:hover {
-			background-color: var(--color-primary);
-			color: var(--color-primary-foreground);
+			background-color: var(--color-button-ghost-hover-fill);
+			color: var(--color-button-ghost-foreground-hover-fill);
+			border-color: var(--color-button-ghost-border-hover-fill);
 		}
 	}
 

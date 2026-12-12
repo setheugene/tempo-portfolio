@@ -63,6 +63,13 @@ function hotFilePlugin() {
 
 export default defineConfig({
 	plugins: [tailwindcss(), hotFilePlugin()],
+	// Relative base: url()s inside built CSS (e.g. the self-hosted
+	// Fontsource woff2 files) resolve relative to the CSS file in
+	// dist/assets/, not to the site root. With the default '/', they'd
+	// point at https://site.test/assets/... and 404, since the theme is
+	// served from wp-content/themes/<theme>/dist/. PHP never relies on
+	// base: inc/vite.php builds asset URLs from the manifest itself.
+	base: './',
 	build: {
 		manifest: true,
 		outDir: 'dist',
@@ -84,5 +91,8 @@ export default defineConfig({
 		port: 5173,
 		strictPort: true,
 		cors: true,
+		// Dev-mode asset url()s (fonts) must point at the Vite server,
+		// not the WordPress origin the page is served from.
+		origin: 'http://localhost:5173',
 	},
 });

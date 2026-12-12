@@ -9,6 +9,8 @@
     "make:component": "node bin/make-component.mjs"
   },
   "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/sora": "^5.3.1",
     "@tailwindcss/vite": "^4.3.3",
     "tailwindcss": "^4.3.3",
     "vite": "^5.4.21"

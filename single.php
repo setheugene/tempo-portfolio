@@ -15,7 +15,7 @@ get_header();
 		?>
 		<article <?php post_class( 'mx-auto max-w-3xl px-4 py-16' ); ?>>
 			<header>
-				<h1 class="text-4xl font-bold"><?php the_title(); ?></h1>
+				<h1 class="text-heading-3"><?php the_title(); ?></h1>
 				<p class="mt-2 text-sm text-muted-foreground"><?php tempo_posted_on(); ?></p>
 			</header>
 
