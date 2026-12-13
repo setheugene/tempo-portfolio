@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The "Style" field — lets an editor pick which .theme-* scope
  * (light/dark/accent, see CLAUDE.md's "Theme scopes" section) a
  * component's section renders in. Every component includes this via
- * tempo_style_field( '<slug>' ) as the first entry in its sub_fields,
+ * tempo_style_field( '<slug>' ) as the first field in its Options tab,
  * keyed with that component's own prefix so the key stays unique
  * across layouts (see CLAUDE.md's field-key-collision rule).
  *
@@ -22,23 +22,60 @@ if ( ! defined( 'ABSPATH' ) ) {
  *                      other field keys (folder slug with hyphens
  *                      swapped for underscores, e.g. 'text_block' for
  *                      the text-block component).
+ * @param array  $args  Optional overrides for a second scope picker in
+ *                      the same component (e.g. Card Content's card
+ *                      scope): 'name', 'label', 'instructions',
+ *                      'default_value'. The key follows 'name', so it
+ *                      stays unique within the layout. Only the field
+ *                      named 'style' drives the WYSIWYG preview sync
+ *                      in assets/js/admin/fields.js.
  */
-function tempo_style_field( string $slug ): array {
+function tempo_style_field( string $slug, array $args = array() ): array {
+	$args = array_merge(
+		array(
+			'name'          => 'style',
+			'label'         => __( 'Style', 'tempo' ),
+			'instructions'  => __( 'Color theme for this section.', 'tempo' ),
+			'default_value' => 'light',
+		),
+		$args
+	);
+
 	return array(
-		'key'           => "field_tempo_{$slug}_style",
-		'name'          => 'style',
-		'label'         => __( 'Style', 'tempo' ),
-		'instructions'  => __( 'Color theme for this section.', 'tempo' ),
+		'key'           => "field_tempo_{$slug}_{$args['name']}",
+		'name'          => $args['name'],
+		'label'         => $args['label'],
+		'instructions'  => $args['instructions'],
 		'type'          => 'button_group',
 		'choices'       => array(
 			'light'  => __( 'light', 'tempo' ),
 			'dark'   => __( 'dark', 'tempo' ),
 			'accent' => __( 'accent', 'tempo' ),
 		),
-		'default_value' => 'light',
+		'default_value' => $args['default_value'],
 		'wrapper'       => array(
 			'class' => 'tempo-style-field',
 		),
+	);
+}
+
+/**
+ * An ACF tab, for splitting a component's fields into Options /
+ * Content / Media (or whatever split fits, e.g. Content / Cards). See
+ * CLAUDE.md's "Field tabs" section. A tab stores no data, so adding,
+ * renaming or reordering tabs is safe on a live site; only the
+ * fields' own names are schema.
+ *
+ * @param string $slug  The component's key-fragment slug (e.g. 'text_block').
+ * @param string $name  Tab key fragment, e.g. 'options'. Unique within the layout.
+ * @param string $label Tab label shown to the editor.
+ */
+function tempo_tab_field( string $slug, string $name, string $label ): array {
+	return array(
+		'key'       => "field_tempo_{$slug}_tab_{$name}",
+		'label'     => $label,
+		'type'      => 'tab',
+		'placement' => 'top',
 	);
 }
 

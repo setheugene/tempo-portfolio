@@ -8,9 +8,17 @@
  */
 
 $headline = get_sub_field( 'headline' );
+
+// Nothing meaningful filled in: render nothing (CLAUDE.md "Optional
+// fields, defensive rendering"). Style doesn't count as content.
+if ( ! $headline ) {
+	return;
+}
+
+$style = get_sub_field( 'style' ) ? get_sub_field( 'style' ) : 'light';
 ?>
-<section class="tempo-__SLUG__ mx-auto max-w-3xl px-4 py-16" data-component="__SLUG__">
-	<?php if ( $headline ) : ?>
-		<h2 class="text-3xl font-bold"><?php echo esc_html( $headline ); ?></h2>
-	<?php endif; ?>
+<section class="tempo-__SLUG__ theme-<?php echo esc_attr( $style ); ?> theme-spacing bg-background-fill text-foreground-fill" data-component="__SLUG__">
+	<div class="tempo-container">
+		<h2 class="fade-in text-heading-3 text-heading-fill"><?php echo esc_html( $headline ); ?></h2>
+	</div>
 </section>

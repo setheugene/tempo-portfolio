@@ -37,7 +37,7 @@ function tempo_render_nav_panel( WP_Post $item, array $children, string $panel_i
 					<a
 						href="<?php echo esc_url( $child->url ); ?>"
 						target="<?php echo esc_attr( $child->target ? $child->target : '_self' ); ?>"
-						class="block rounded-md px-3 py-2 text-sm duration-300 hover:bg-muted-fill"
+						class="block rounded-md px-3 py-2 text-heading-fill duration-300 hover:bg-muted-fill"
 					>
 						<?php echo esc_html( $child->title ); ?>
 					</a>

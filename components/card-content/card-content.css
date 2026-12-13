@@ -1,0 +1,35 @@
+/**
+ * Scoped CSS for the Card Content component.
+ *
+ * Only what utilities can't express: the topo-lines mask and the
+ * sticky offset (which has to know about the WP admin bar).
+ */
+
+/*
+ * Topographic lines. assets/img/topo.svg is stretched to fill the
+ * section (no tiling; the SVG carries preserveAspectRatio="none" so
+ * it distorts to fit rather than letterboxing), used as a mask over
+ * a solid colour rather than as a
+ * background image, so the lines follow the section's .theme-* scope.
+ * Figma draws them as dark-1 at 25%, which is primary-fill in the
+ * light/accent scopes (white in dark, so they stay visible there).
+ */
+.tempo-card-content-topo {
+	background-color: color-mix(in srgb, var(--color-primary-fill) 25%, transparent);
+	mask: url('../../assets/img/topo.svg') center / 100% 100% no-repeat;
+}
+
+/*
+ * Sticky intro card: 80px below the fixed nav. position: sticky itself
+ * is the lg:sticky utility in the markup. For logged-in users the
+ * fixed header is pushed down by the admin bar (layout.css), so the
+ * card is too. Sticky only applies from lg (1024px), where the admin
+ * bar is always 32px, so the 46px mobile value isn't needed.
+ */
+.tempo-card-content-intro {
+	top: calc(var(--nav-height) + 80px);
+}
+
+body.admin-bar .tempo-card-content-intro {
+	top: calc(var(--nav-height) + 80px + 32px);
+}

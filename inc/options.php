@@ -106,16 +106,16 @@ add_action(
 
 					array(
 						'key'   => 'field_tempo_options_tab_navigation',
-						'label' => __( 'Navigation', 'tempo' ),
+						'label' => __( 'Nav Settings', 'tempo' ),
 						'type'  => 'tab',
 					),
 					array(
 						'key'           => 'field_tempo_options_nav_logo',
 						'name'          => 'nav_logo',
-						'label'         => __( 'Nav Logo', 'tempo' ),
+						'label'         => __( 'Logo', 'tempo' ),
 						'type'          => 'image',
 						'return_format' => 'id',
-						'instructions'  => __( "Shown in the header's top row. Falls back to the site name as text if empty, same as Footer Logo. This tab is intentionally sparse for now — a home for future nav-related site settings.", 'tempo' ),
+						'instructions'  => __( 'Shown at the left of the header. Falls back to the site name as text if empty. Up to 40px tall on desktop, 32px on mobile.', 'tempo' ),
 					),
 				),
 				'location' => array(

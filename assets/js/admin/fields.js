@@ -2,9 +2,10 @@
  * Live-themes every ACF WYSIWYG field in wp-admin: always applies real
  * .tempo-prose typography (assets/css/app.css, loaded into the TinyMCE
  * iframe via inc/editor.php's mce_css filter), and keeps a
- * .theme-{light|dark|accent} class on the iframe body in sync with the
- * sibling "Style" field (tempo_style_field(), inc/fields.php) in the
- * same flexible-content row — so editors see the same colors they'll
+ * .theme-{light|dark|accent} class on the iframe body in sync with a
+ * sibling scope picker (tempo_style_field(), inc/fields.php) in the
+ * same flexible-content row: "Style" by default, or the picker named by
+ * a tempo-scope-from-<name> wrapper class on the WYSIWYG — so editors see the same colors they'll
  * get on the front end while they're still typing.
  *
  * Runs in the parent wp-admin document (not inside the iframe, unlike
@@ -35,26 +36,41 @@ function tagStyleButtons( field ) {
 }
 
 /**
- * Sync every WYSIWYG editor inside $row to that row's Style field
- * value, for whichever of those editors have already finished
- * initializing (others are caught separately by wysiwyg_tinymce_init).
+ * Which scope picker a WYSIWYG follows. By default it's the row's
+ * 'style' field. A WYSIWYG that sits on a surface with its own picker
+ * (e.g. Vertical Marquee's card) names that picker with a
+ * tempo-scope-from-<field_name> wrapper class in its fields.php.
+ */
+const SCOPE_FROM_PREFIX = 'tempo-scope-from-';
+
+function scopeFieldName( wysiwygField ) {
+	const match = Array.from( wysiwygField.$el[ 0 ].classList ).find( ( name ) =>
+		name.startsWith( SCOPE_FROM_PREFIX )
+	);
+	return match ? match.slice( SCOPE_FROM_PREFIX.length ) : 'style';
+}
+
+/**
+ * Sync every WYSIWYG editor inside $row to the value of the scope
+ * picker it follows, for whichever of those editors have already
+ * finished initializing (others are caught separately by
+ * wysiwyg_tinymce_init). A WYSIWYG whose picker isn't in the row is
+ * left alone.
  */
 function syncRow( $row ) {
 	if ( ! $row || ! $row.length ) {
 		return;
 	}
 
-	const styleFields = acf.getFields( { name: 'style', parent: $row } );
-	if ( ! styleFields.length ) {
-		return;
-	}
-
-	const value = styleFields[ 0 ].val() || 'light';
-
 	acf.getFields( { type: 'wysiwyg', parent: $row } ).forEach( ( wysiwygField ) => {
 		const editor = tinymce.get( wysiwygField.get( 'id' ) );
-		if ( editor ) {
-			setThemeClass( editor, value );
+		if ( ! editor ) {
+			return;
+		}
+
+		const picker = acf.getFields( { name: scopeFieldName( wysiwygField ), parent: $row } )[ 0 ];
+		if ( picker ) {
+			setThemeClass( editor, picker.val() || 'light' );
 		}
 	} );
 }
@@ -72,18 +88,19 @@ acf.addAction( 'wysiwyg_tinymce_init', ( editor, id, settings, field ) => {
 // loads, and for ones inside a newly-added ("Add Component") row.
 [ 'ready_field/type=button_group', 'append_field/type=button_group' ].forEach( ( action ) => {
 	acf.addAction( action, ( field ) => {
-		if ( field.get( 'name' ) !== 'style' ) {
-			return;
+		// Every scope picker (tempo_style_field(), any name) gets the
+		// colored button preview, and may be the one a WYSIWYG follows.
+		if ( field.$el.hasClass( 'tempo-style-field' ) ) {
+			tagStyleButtons( field );
+			syncRow( field.$el.closest( '.layout' ) );
 		}
-		tagStyleButtons( field );
-		syncRow( field.$el.closest( '.layout' ) );
 	} );
 } );
 
-// Live updates as an editor changes a Style field's value. `change` is
-// not type-scoped by ACF, so filter manually.
+// Live updates as an editor changes any scope picker's value. `change`
+// is not type-scoped by ACF, so filter manually.
 acf.addAction( 'change_field', ( field ) => {
-	if ( field.get( 'type' ) !== 'button_group' || field.get( 'name' ) !== 'style' ) {
+	if ( field.get( 'type' ) !== 'button_group' || ! field.$el.hasClass( 'tempo-style-field' ) ) {
 		return;
 	}
 	syncRow( field.$el.closest( '.layout' ) );

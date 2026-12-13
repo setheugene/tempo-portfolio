@@ -2,13 +2,9 @@
 /**
  * ACF flexible-content layout for the Feature Grid component.
  *
- * Edit the sub_fields below to match what this component needs, then
- * prefix every field key with field_tempo_feature_grid_ to
- * avoid key collisions with other components.
- *
- * While you're still building this component, keep '_draft' => true
- * below so it doesn't appear in the client's "Add Component" picker.
- * Remove that line when it's ready to ship.
+ * Tabs: Options (Style, Columns), Content (headline/subheadline),
+ * Features (the repeater; each feature's icon stays with its row
+ * rather than moving to a Media tab).
  */
 return array(
 	'key'        => 'layout_tempo_feature_grid',
@@ -16,7 +12,21 @@ return array(
 	'label'      => __( 'Feature Grid', 'tempo' ),
 	'display'    => 'block',
 	'sub_fields' => array(
+		tempo_tab_field( 'feature_grid', 'options', __( 'Options', 'tempo' ) ),
 		tempo_style_field( 'feature_grid' ),
+		array(
+			'key'           => 'field_tempo_feature_grid_columns',
+			'name'          => 'columns',
+			'label'         => __( 'Columns', 'tempo' ),
+			'type'          => 'select',
+			'choices'       => array(
+				'2' => __( '2', 'tempo' ),
+				'3' => __( '3', 'tempo' ),
+				'4' => __( '4', 'tempo' ),
+			),
+			'default_value' => '3',
+		),
+		tempo_tab_field( 'feature_grid', 'content', __( 'Content', 'tempo' ) ),
 		array(
 			'key'   => 'field_tempo_feature_grid_headline',
 			'name'  => 'headline',
@@ -30,18 +40,7 @@ return array(
 			'type'  => 'textarea',
 			'rows'  => 2,
 		),
-		array(
-			'key'           => 'field_tempo_feature_grid_columns',
-			'name'          => 'columns',
-			'label'         => __( 'Columns', 'tempo' ),
-			'type'          => 'select',
-			'choices'       => array(
-				'2' => __( '2', 'tempo' ),
-				'3' => __( '3', 'tempo' ),
-				'4' => __( '4', 'tempo' ),
-			),
-			'default_value' => '3',
-		),
+		tempo_tab_field( 'feature_grid', 'features', __( 'Features', 'tempo' ) ),
 		array(
 			'key'          => 'field_tempo_feature_grid_features',
 			'name'         => 'features',

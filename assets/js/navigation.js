@@ -1,6 +1,6 @@
 /**
  * Site navigation: desktop click-to-open dropdown/mega panels
- * (bottom accent row) and the mobile slide-out panel with nested
+ * and the mobile full-screen panel with nested
  * accordions. Imported by assets/js/app.js — loaded on every page,
  * since the header renders everywhere.
  *

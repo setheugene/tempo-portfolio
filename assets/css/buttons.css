@@ -1,7 +1,7 @@
 /**
  * Reusable button system. Used by:
- *  - Secondary Navigation items with link_style = primary_button/ghost_button
- *    (class injected via nav_menu_link_attributes, inc/navigation.php)
+ *  - Primary menu items with a Link Style (tempo_get_nav_link_style_class(),
+ *    inc/navigation.php)
  *  - components/hero/hero.php's CTA link
  *
  * Plain CSS + var() only, no @apply (see CLAUDE.md coding standards).

@@ -1,0 +1,138 @@
+/**
+ * Scoped CSS for the Vertical Marquee component.
+ *
+ * Only what utilities can't express: the index-driven list position,
+ * the edge fade mask, the check-draw transition and the topo-lines mask.
+ * vertical-marquee.js only sets --vm-index and data-vm-active / data-state.
+ */
+
+.tempo-vertical-marquee {
+	/* Row pitch (one line plus its gap), and the speed of one step. The
+	   pause between steps is HOLD_MS in vertical-marquee.js. */
+	--vm-row: 64px;
+	--vm-move-duration: 600ms;
+	--vm-easing: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (min-width: 64rem) {
+	/* lg — Figma: 20px lines 64px apart. */
+	.tempo-vertical-marquee {
+		--vm-row: 89px;
+	}
+}
+
+/* Five rows tall on mobile; at lg the Figma section height (660px) less
+   the 80px .theme-spacing padding on each side. */
+.tempo-vertical-marquee-viewport {
+	height: calc(var(--vm-row) * 5);
+}
+
+@media (min-width: 64rem) {
+	.tempo-vertical-marquee-viewport {
+		height: 500px;
+	}
+}
+
+/* Lines fade out towards the top and bottom (Figma does this with
+   background-coloured gradient overlays; a mask fades the text itself,
+   so it works on any scope). */
+.tempo-vertical-marquee-mask {
+	mask-image: linear-gradient(
+		to bottom,
+		transparent 0%,
+		rgb(0 0 0 / 0.35) 18%,
+		#000 40%,
+		#000 60%,
+		rgb(0 0 0 / 0.35) 82%,
+		transparent 100%
+	);
+}
+
+/* From lg the faded list runs on through the section's top and bottom
+   padding to its edges, as in Figma (7 lines across 660px); the
+   section's overflow: clip trims it there. */
+@media (min-width: 64rem) {
+	.tempo-vertical-marquee-mask {
+		inset-block: -80px;
+	}
+}
+
+/* Row --vm-index sits in the vertical centre, under the fixed frame. */
+.tempo-vertical-marquee-list {
+	position: absolute;
+	inset-inline: 0;
+	top: 50%;
+	margin-top: calc(var(--vm-row) / -2);
+	transform: translateY(calc(var(--vm-index, 0) * var(--vm-row) * -1));
+	transition: transform var(--vm-move-duration) var(--vm-easing);
+}
+
+.tempo-vertical-marquee-item {
+	height: var(--vm-row);
+	margin: 0;
+	transition: padding-inline-start var(--vm-move-duration) var(--vm-easing);
+}
+
+/* The current line makes room for the check circle (20px + 12px gap). */
+.tempo-vertical-marquee-item[data-vm-active] {
+	padding-inline-start: calc(var(--spacing) * 5 + 32px);
+}
+
+.tempo-vertical-marquee-frame {
+	height: calc(var(--vm-row) - 8px);
+}
+
+@media (min-width: 64rem) {
+	.tempo-vertical-marquee-frame {
+		/* Figma: a 65px outline. */
+		height: calc(var(--vm-row) - 24px);
+	}
+}
+
+/* Checkmark draws in when a line lands and dissolves when it leaves.
+   pathLength="1" on the <path> makes 1 the full stroke length. On
+   leaving it fades out, then (once invisible, after the 250ms delay)
+   snaps back to undrawn, ready to draw in again: opacity isn't in the
+   landed transition, so it's back to 1 the instant the draw starts. */
+.tempo-vertical-marquee-check path {
+	stroke-dasharray: 1;
+	stroke-dashoffset: 0;
+	transition: stroke-dashoffset 350ms ease-out;
+}
+
+.tempo-vertical-marquee-check[data-state='moving'] path {
+	opacity: 0;
+	stroke-dashoffset: 1;
+	transition:
+		opacity 250ms ease-out,
+		stroke-dashoffset 0s 250ms;
+}
+
+/* Used by the JS to wrap the list back to its first copy invisibly. */
+.tempo-vertical-marquee-list.is-jumping,
+.tempo-vertical-marquee-list.is-jumping * {
+	transition: none;
+}
+
+/*
+ * Topographic lines over the photo. Same stretched (non-tiling) mask
+ * technique as card-content.css. Over a photo they're white at 50% in
+ * every scope (Figma); without a photo they fall back to the section's
+ * own foreground colour, like card-content's lines.
+ */
+.tempo-vertical-marquee-topo {
+	background-color: color-mix(in srgb, var(--color-foreground-fill) 25%, transparent);
+	mask: url('../../assets/img/topo.svg') center / 100% 100% no-repeat;
+}
+
+.tempo-vertical-marquee-backdrop.has-image .tempo-vertical-marquee-topo {
+	background-color: color-mix(in srgb, var(--color-swatch-white) 50%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tempo-vertical-marquee-list,
+	.tempo-vertical-marquee-item,
+	.tempo-vertical-marquee-check path {
+		transition: none;
+	}
+}

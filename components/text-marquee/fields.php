@@ -7,6 +7,8 @@
  * continuously right to left. Terms are a repeater so an editor can
  * add as many as they like; the render file repeats them as needed to
  * fill the strip, so even two short terms loop without a gap.
+ *
+ * Tabs: Options (Style), Content (Terms).
  */
 return array(
 	'key'        => 'layout_tempo_text_marquee',
@@ -14,7 +16,9 @@ return array(
 	'label'      => __( 'Text Marquee', 'tempo' ),
 	'display'    => 'block',
 	'sub_fields' => array(
+		tempo_tab_field( 'text_marquee', 'options', __( 'Options', 'tempo' ) ),
 		tempo_style_field( 'text_marquee' ),
+		tempo_tab_field( 'text_marquee', 'content', __( 'Content', 'tempo' ) ),
 		array(
 			'key'          => 'field_tempo_text_marquee_terms',
 			'name'         => 'terms',

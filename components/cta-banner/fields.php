@@ -13,6 +13,8 @@
  * section's background is always the image, so there's no flat scope
  * color for Style to apply at the root (same reasoning as Hero, see
  * CLAUDE.md's "The Style field" section).
+ *
+ * Tabs: Options (Style, Card Placement), Content, Media.
  */
 return array(
 	'key'        => 'layout_tempo_cta_banner',
@@ -20,8 +22,8 @@ return array(
 	'label'      => __( 'CTA Banner', 'tempo' ),
 	'display'    => 'block',
 	'sub_fields' => array(
+		tempo_tab_field( 'cta_banner', 'options', __( 'Options', 'tempo' ) ),
 		tempo_style_field( 'cta_banner' ),
-		tempo_image_crop_field( 'cta_banner', 'background_image', __( 'Background Image', 'tempo' ), 16 / 9 ),
 		array(
 			'key'           => 'field_tempo_cta_banner_card_placement',
 			'name'          => 'card_placement',
@@ -44,11 +46,14 @@ return array(
 				'class' => 'tempo-placement-field',
 			),
 		),
+		tempo_tab_field( 'cta_banner', 'content', __( 'Content', 'tempo' ) ),
 		array(
 			'key'   => 'field_tempo_cta_banner_content',
 			'name'  => 'content',
 			'label' => __( 'Content', 'tempo' ),
 			'type'  => 'wysiwyg',
 		),
+		tempo_tab_field( 'cta_banner', 'media', __( 'Media', 'tempo' ) ),
+		tempo_image_crop_field( 'cta_banner', 'background_image', __( 'Background Image', 'tempo' ), 16 / 9 ),
 	),
 );

@@ -9,7 +9,7 @@
 	/*
 	 * Only positioned when it holds a simple dropdown, not a mega panel
 	 * — a mega panel needs position: absolute to resolve against
-	 * .tempo-nav-row (the full-width row below), not this narrow <li>.
+	 * .tempo-nav-row (the header's full-width bar), not this narrow <li>.
 	 * If .tempo-nav-item were unconditionally position: relative, it
 	 * would become the nearest positioned ancestor for a nested
 	 * .tempo-nav-mega too, collapsing it to the trigger's own width.
@@ -35,7 +35,7 @@
 	 * .tempo-container's centered track, and needs position: absolute
 	 * to "lower" over page content without pushing the header taller —
 	 * which takes it out of grid flow entirely, making .tempo-bleed
-	 * (container.css) inert here. So .tempo-nav-row (the accent row's
+	 * (container.css) inert here. So .tempo-nav-row (the header bar's
 	 * own full-width wrapper, one level above .tempo-container) gets
 	 * position: relative, and .tempo-nav-mega positions itself
 	 * edge-to-edge against *that*, then nests its own fresh

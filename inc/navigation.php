@@ -1,9 +1,9 @@
 <?php
 /**
- * Primary/Secondary navigation: which nav-panel implementation is
- * active (see inc/nav-panel-mega.php / inc/nav-panel-simple.php), the
- * secondary-nav button-style ACF field + filter, and the Primary
- * menu's flat items -> nested tree used by header.php.
+ * Primary navigation: which nav-panel implementation is active (see
+ * inc/nav-panel-mega.php / inc/nav-panel-simple.php), the per-item
+ * Link Style ACF field, the nav logo, and the Primary menu's flat
+ * items -> nested tree used by header.php.
  *
  * @package Tempo
  */
@@ -23,17 +23,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  * items (they're registered inside inc/nav-panel-mega.php, since
  * they're meaningless with the simple dropdown).
  */
-require_once TEMPO_THEME_DIR . '/inc/nav-panel-mega.php';
-// require_once TEMPO_THEME_DIR . '/inc/nav-panel-simple.php';
+// require_once TEMPO_THEME_DIR . '/inc/nav-panel-mega.php';
+require_once TEMPO_THEME_DIR . '/inc/nav-panel-simple.php';
 
 /**
- * Per-menu-item ACF field controlling Secondary Navigation link style,
- * scoped to that one nav menu location (ACF's nav_menu_item location
- * supports `value => 'location/<key>'`) so it only ever appears on
- * Secondary Navigation items. Primary Menu items' CTA-card fields are
- * a separate field group registered in inc/nav-panel-mega.php (see
- * above) rather than here, since they're only meaningful when that
- * panel is the active one.
+ * Per-menu-item Link Style, scoped to the Primary menu location (ACF's
+ * nav_menu_item location supports `value => 'location/<key>'`). Every
+ * button option the theme has (buttons.css) plus a plain default. Only
+ * top-level items without sub-items use it; dropdown triggers and
+ * dropdown links always render plain. The mega panel's CTA-card fields
+ * are a separate group (inc/nav-panel-mega.php).
  */
 add_action(
 	'acf/init',
@@ -44,18 +43,20 @@ add_action(
 
 		acf_add_local_field_group(
 			array(
-				'key'      => 'group_tempo_nav_secondary',
-				'title'    => __( 'Secondary Navigation Item Settings', 'tempo' ),
+				'key'      => 'group_tempo_nav_item_style',
+				'title'    => __( 'Navigation Item Settings', 'tempo' ),
 				'fields'   => array(
 					array(
 						'key'           => 'field_tempo_nav_link_style',
 						'name'          => 'link_style',
 						'label'         => __( 'Link Style', 'tempo' ),
+						'instructions'  => __( 'For top-level items without sub-items. Ignored on dropdown items.', 'tempo' ),
 						'type'          => 'select',
 						'choices'       => array(
 							'default'        => __( 'Default (plain link)', 'tempo' ),
 							'primary_button' => __( 'Primary Button', 'tempo' ),
 							'ghost_button'   => __( 'Ghost Button', 'tempo' ),
+							'arrow_link'     => __( 'Arrow Link', 'tempo' ),
 						),
 						'default_value' => 'default',
 					),
@@ -65,7 +66,7 @@ add_action(
 						array(
 							'param'    => 'nav_menu_item',
 							'operator' => '==',
-							'value'    => 'location/secondary',
+							'value'    => 'location/primary',
 						),
 					),
 				),
@@ -75,54 +76,52 @@ add_action(
 );
 
 /**
- * Inject tempo-btn classes onto Secondary Navigation <a> tags whose
- * item has link_style set to primary_button/ghost_button. Scoped to
- * the `secondary` theme_location so this never runs against
- * primary/footer menu output.
- *
- * $args->tempo_mobile (a custom arg passed from header.php's mobile
- * wp_nav_menu() call) widens the button to full width when rendering
- * inside the mobile slide-out panel.
+ * The button classes for a menu item's Link Style, or '' for a plain link.
  */
-add_filter(
-	'nav_menu_link_attributes',
-	function ( $atts, $item, $args ) {
-		if ( empty( $args->theme_location ) || 'secondary' !== $args->theme_location ) {
-			return $atts;
-		}
+function tempo_get_nav_link_style_class( WP_Post $item ): string {
+	if ( ! function_exists( 'get_field' ) ) {
+		return '';
+	}
 
-		if ( ! function_exists( 'get_field' ) ) {
-			return $atts;
-		}
+	return match ( get_field( 'link_style', $item->ID, false ) ) {
+		'primary_button' => 'tempo-btn tempo-btn-primary',
+		'ghost_button'   => 'tempo-btn tempo-btn-ghost',
+		'arrow_link'     => 'tempo-link-arrow',
+		default          => '',
+	};
+}
 
-		$style = get_field( 'link_style', $item->ID, false );
-
-		$class = match ( $style ) {
-			'primary_button' => 'tempo-btn tempo-btn-primary',
-			'ghost_button'   => 'tempo-btn tempo-btn-ghost',
-			default          => '',
-		};
-
-		if ( '' === $class ) {
-			return $atts;
-		}
-
-		if ( ! empty( $args->tempo_mobile ) ) {
-			$class .= ' w-full justify-center';
-		}
-
-		$atts['class'] = isset( $atts['class'] ) ? trim( $atts['class'] . ' ' . $class ) : $class;
-
-		return $atts;
-	},
-	10,
-	3
-);
+/**
+ * The home link: Theme Options > Nav Settings > Logo, or the site name
+ * as a text wordmark if no logo is set.
+ */
+function tempo_render_nav_logo(): void {
+	$logo_id = tempo_option( 'nav_logo' );
+	?>
+	<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="inline-flex shrink-0 items-center" rel="home">
+		<?php if ( $logo_id ) : ?>
+			<?php
+			echo wp_get_attachment_image(
+				$logo_id,
+				'medium',
+				false,
+				array(
+					'class' => 'h-8 w-auto max-w-[140px] lg:h-10 lg:max-w-[200px]',
+					'alt'   => get_bloginfo( 'name' ),
+				)
+			);
+			?>
+		<?php else : ?>
+			<span class="font-heading text-heading-5 font-semibold tracking-[-0.09em] text-heading-fill"><?php bloginfo( 'name' ); ?></span>
+		<?php endif; ?>
+	</a>
+	<?php
+}
 
 /**
  * The Primary menu's flat wp_get_nav_menu_items() array, nested into
  * a tree by menu_item_parent. Request-cached (called from both the
- * desktop bottom row and the mobile accordion).
+ * desktop bar and the mobile accordion).
  *
  * @return array<int, array{item: WP_Post, children: array}>
  */
@@ -188,8 +187,8 @@ function tempo_build_nav_tree( array $items ): array {
 }
 
 /**
- * Render one top-level Primary item for the desktop bottom (accent)
- * row: a plain link if it has no children, otherwise a click-trigger
+ * Render one top-level Primary item for the desktop bar: a link (plain
+ * or in its Link Style) if it has no children, otherwise a click-trigger
  * plus its nav panel — see inc/nav-panel-mega.php / inc/nav-panel-simple.php
  * (whichever is required near the top of this file) for
  * tempo_render_nav_panel()'s implementation.
@@ -202,9 +201,11 @@ function tempo_render_primary_nav_item( array $node ): void {
 	$has_children = ! empty( $children );
 
 	if ( ! $has_children ) {
+		$style_class = tempo_get_nav_link_style_class( $item );
 		?>
-		<li>
-			<a href="<?php echo esc_url( $item->url ); ?>" target="<?php echo esc_attr( $item->target ? $item->target : '_self' ); ?>" class="duration-300 text-hyperlink-static-fill hover:text-hyperlink-hover-fill">
+		<?php // Buttons sit 32px from the links before them (Figma); links are 24px apart. ?>
+		<li class="<?php echo str_contains( $style_class, 'tempo-btn' ) ? 'ml-2' : ''; ?>">
+			<a href="<?php echo esc_url( $item->url ); ?>" target="<?php echo esc_attr( $item->target ? $item->target : '_self' ); ?>" class="<?php echo esc_attr( $style_class ? $style_class : 'duration-300 text-heading-fill hover:text-hyperlink-hover-fill' ); ?>">
 				<?php echo esc_html( $item->title ); ?>
 			</a>
 		</li>
@@ -223,7 +224,7 @@ function tempo_render_primary_nav_item( array $node ): void {
 			aria-expanded="false"
 			aria-haspopup="true"
 			aria-controls="<?php echo esc_attr( $panel_id ); ?>"
-			class="flex items-center gap-1 duration-300 text-hyperlink-static-fill hover:text-hyperlink-hover-fill"
+			class="flex items-center gap-1 duration-300 text-heading-fill hover:text-hyperlink-hover-fill"
 		>
 			<?php echo esc_html( $item->title ); ?>
 			<span class="h-4 w-4" aria-hidden="true"><?php echo tempo_get_ui_icon( 'chevron-down' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted, theme-authored inline SVG. ?></span>
@@ -250,9 +251,14 @@ function tempo_render_mobile_nav_item( array $node, int $depth = 2 ): void {
 	$indent   = 2 === $depth ? '' : 'pl-4';
 
 	if ( empty( $children ) ) {
+		// Link Style only applies to top-level items, same as desktop.
+		$style_class = 2 === $depth ? tempo_get_nav_link_style_class( $item ) : '';
+		if ( str_contains( $style_class, 'tempo-btn' ) ) {
+			$style_class .= ' w-full';
+		}
 		?>
-		<li class="<?php echo esc_attr( $indent ); ?>">
-			<a href="<?php echo esc_url( $item->url ); ?>" target="<?php echo esc_attr( $item->target ? $item->target : '_self' ); ?>" class="block py-3">
+		<li class="<?php echo esc_attr( $style_class ? 'py-3' : $indent ); ?>">
+			<a href="<?php echo esc_url( $item->url ); ?>" target="<?php echo esc_attr( $item->target ? $item->target : '_self' ); ?>" class="<?php echo esc_attr( $style_class ? $style_class : 'block py-3 text-heading-fill' ); ?>">
 				<?php echo esc_html( $item->title ); ?>
 			</a>
 		</li>
@@ -268,7 +274,7 @@ function tempo_render_mobile_nav_item( array $node, int $depth = 2 ): void {
 			data-nav-accordion-trigger
 			aria-expanded="false"
 			aria-controls="<?php echo esc_attr( $panel_id ); ?>"
-			class="flex w-full items-center justify-between py-3 text-left"
+			class="flex w-full items-center justify-between py-3 text-left text-heading-fill"
 		>
 			<?php echo esc_html( $item->title ); ?>
 			<span class="h-4 w-4" aria-hidden="true"><?php echo tempo_get_ui_icon( 'chevron-down' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
