@@ -194,6 +194,18 @@ Commands:
 - `npm run build` — production build; must be run before shipping (re-scans `components/` fresh each time, so nothing manual needs updating).
 - `npm run make:component -- <slug>` — scaffold a new component (see above).
 
+## Deploying — `.github/workflows/deploy.yml`
+
+Hosting is SpinupWP on a DigitalOcean server. A push to `main` (or a manual "Run workflow") makes GitHub Actions run `npm ci && npm run build`, rsync the theme to the server over SSH, and then purge the SpinupWP page cache. **The server never builds anything and never runs `git pull`.** `dist/` is gitignored, so a checkout on the server would have no CSS/JS.
+
+- **Secrets** (repo Settings → Secrets and variables → Actions): `SSH_PRIVATE_KEY` (a deploy key added to the SpinupWP *site* user, not a personal key), `SSH_KNOWN_HOSTS` (`ssh-keyscan -H <host>` output, pinned so the job can't be MITM'd), `SSH_HOST`, `SSH_USER`, `DEPLOY_PATH` (the theme folder, e.g. `/sites/example.com/files/wp-content/themes/tempo-portfolio`), and optionally `SSH_PORT`.
+- **What ships**: everything except dev-only paths, which are listed as rsync `--exclude`s in the workflow (`node_modules/`, `vendor/`, `bin/`, `templates/`, `.claude/`, build/lint config, docs). `assets/` ships on purpose because `inc/editor.php` loads `assets/js/admin/tinymce-formats.js` from source, unbuilt. If you add another file that PHP reads straight from source, make sure it isn't excluded. If you add a new dev-only top-level file or folder, add it to the exclude list.
+- **`dist/hot` must never reach the server.** If it does, `tempo_vite_is_dev()` returns true on the live site and every asset loads from `localhost:5173`, so the site renders unstyled. The workflow deletes it after building and excludes it from rsync. This is also the main reason not to deploy by zipping your local theme folder.
+- **`--delete` plus the cache purge go together.** rsync removes the previous build's hashed files, so any cached HTML still pointing at them would break. That's why the cache purge (`wp spinupwp cache purge-site`) runs right after. It only warns if it fails, so check the job log.
+- **Code only, never the database.** Pages, ACF values, Theme Options and menus live in the live site's DB and are edited there. The workflow touches nothing but the theme folder. A one-time DB migration at launch (SpinupWP's migrate plugin / WP Migrate) is a separate, manual step. ACF Pro has to be installed on the live site. Field groups come from PHP, so they don't need syncing.
+- **Multiple client sites**: each client fork is its own repo with its own copy of this workflow and its own secrets, pointing at its own site. Upstream Tempo changes reach a client by `git pull upstream main` into that fork, then a normal push deploys it. Don't build a single pipeline that pushes one theme to every site: forks diverge by design, and fanning out would overwrite client-specific work.
+- `phpcs` isn't run in CI yet. Run `composer exec phpcs` locally before pushing to `main`.
+
 ## Container system — two widths, on purpose
 
 Don't hand-roll `mx-auto max-w-* px-4` for page chrome. `assets/css/container.css` (imported by `app.css`) defines the theme's structural width system:

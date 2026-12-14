@@ -1,0 +1,115 @@
+# Build the theme and rsync it to the live server over SSH.
+#
+# dist/ is gitignored, so the server never builds anything: this job runs
+# `npm run build` and ships only runtime files. See "Deploying" in
+# CLAUDE.md for the required secrets and the per-client-fork model.
+#
+# Required repository secrets (Settings -> Secrets and variables -> Actions):
+#   SSH_PRIVATE_KEY   private half of a deploy key added to the SpinupWP site user
+#   SSH_KNOWN_HOSTS   output of `ssh-keyscan -H <host>` run once from your own machine
+#   SSH_HOST          server hostname or IP
+#   SSH_USER          the SpinupWP site's system user
+#   DEPLOY_PATH       absolute path of the theme folder on the server, e.g.
+#                     /sites/example.com/files/wp-content/themes/tempo-portfolio
+# Optional:
+#   SSH_PORT          defaults to 22
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never run two deploys to the same server at once; a newer push waits
+# for the running one instead of cancelling it halfway through an rsync.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build assets
+        run: npm run build
+
+      - name: Check build output
+        run: |
+          test -f dist/.vite/manifest.json || { echo "::error::dist/.vite/manifest.json missing after build"; exit 1; }
+          # dist/hot switches inc/vite.php into dev mode (assets from localhost:5173).
+          # It must never reach the server.
+          rm -f dist/hot
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Sync theme to server
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        # Excluded paths are dev-only. assets/ ships on purpose: inc/editor.php
+        # loads assets/js/admin/tinymce-formats.js straight from source.
+        # --delete removes files that no longer exist in the build (old hashed
+        # dist/ files, deleted components); excluded paths on the server are
+        # left alone.
+        run: |
+          rsync -az --delete \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='.claude/' \
+            --exclude='node_modules/' \
+            --exclude='vendor/' \
+            --exclude='bin/' \
+            --exclude='templates/' \
+            --exclude='dist/hot' \
+            --exclude='.DS_Store' \
+            --exclude='.editorconfig' \
+            --exclude='.gitignore' \
+            --exclude='.nvmrc' \
+            --exclude='CLAUDE.md' \
+            --exclude='README.md' \
+            --exclude='package.json' \
+            --exclude='package-lock.json' \
+            --exclude='composer.json' \
+            --exclude='composer.lock' \
+            --exclude='phpcs.xml.dist' \
+            --exclude='vite.config.js' \
+            -e "ssh -i ~/.ssh/deploy_key -p $SSH_PORT" \
+            ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+
+      - name: Purge page cache
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        # Cached HTML points at the previous build's hashed CSS/JS, which
+        # --delete just removed, so the cache has to go. wp-cli finds the
+        # WordPress root by walking up from the theme folder. Soft-fails so a
+        # site without the SpinupWP plugin still deploys.
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
+            "cd '$DEPLOY_PATH' && wp spinupwp cache purge-site" \
+            || echo "::warning::Page cache purge failed; purge it manually in SpinupWP."
