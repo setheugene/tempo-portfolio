@@ -26,7 +26,7 @@ add_action(
 				'capability' => 'manage_options',
 				'redirect'   => false,
 				'icon_url'   => 'dashicons-admin-generic',
-				'position'   => 80,
+				'position'   => 3, // Directly below Dashboard (2), above the first separator (4).
 			)
 		);
 
@@ -95,6 +95,29 @@ add_action(
 						'label'         => __( 'Footer Logo', 'tempo' ),
 						'type'          => 'image',
 						'return_format' => 'id',
+						'instructions'  => __( 'Shown at the top left of the footer. Falls back to the site name as text if empty. Up to 56px tall.', 'tempo' ),
+					),
+					array(
+						'key'       => 'field_tempo_options_footer_tagline',
+						'name'      => 'footer_tagline',
+						'label'     => __( 'Tagline', 'tempo' ),
+						'type'      => 'textarea',
+						'rows'      => 2,
+						'new_lines' => 'br',
+					),
+					array(
+						'key'          => 'field_tempo_options_footer_cta_title',
+						'name'         => 'footer_cta_title',
+						'label'        => __( 'Call to Action Title', 'tempo' ),
+						'type'         => 'text',
+						'instructions' => __( 'Last column of the footer, after Footer Menu 1 and Footer Menu 2. Each menu\'s column title is its Column Heading (Appearance > Menus), or the menu name if blank.', 'tempo' ),
+					),
+					array(
+						'key'           => 'field_tempo_options_footer_cta_link',
+						'name'          => 'footer_cta_link',
+						'label'         => __( 'Call to Action Button', 'tempo' ),
+						'type'          => 'link',
+						'return_format' => 'array',
 					),
 					array(
 						'key'          => 'field_tempo_options_copyright_override',

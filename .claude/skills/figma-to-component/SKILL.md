@@ -70,9 +70,9 @@ Pick the **semantic level** from the document outline (section title `h2`, card 
 
 ### Content → ACF fields
 
-- Every distinct piece of copy becomes an optional field (no `required`). Repeated items become a repeater (`layout: block`).
+- **A content block (eyebrow, headline, copy, buttons) is one WYSIWYG field**, not separate eyebrow/headline/intro/`cta_text`/`cta_url` fields. This is the user's standing preference. Editors build the block with the Formats menu. Color its headings with scoped `:where()` rules (`full-screen-left-right.css`). All fields are optional (no `required`). Repeated items become a repeater (`layout: block`).
 - Derived content isn't a field. Step numbers (`01.`) come from the row index, and the list is an `<ol role="list">` with the visible number `aria-hidden`.
-- Buttons: `cta_text` + `cta_url` pair (Hero pattern). Rich mixed copy with inline buttons: one WYSIWYG (CTA Banner / Home Hero pattern).
+- Buttons go inside that WYSIWYG (Formats → Buttons), as in CTA Banner / Home Hero. The exception is a button that has to sit apart from the copy, e.g. pinned to the very bottom of a card: give it its own field(s) rendered after the WYSIWYG. Use an ACF `link` field for a plain link. Use text + `file` fields with `<a download>` for a download, as Scrolling Cards' sticky card does.
 - Keys `field_tempo_<slug_underscored>_<name>`. Field **names** become DB schema once content exists, so choose them carefully (CLAUDE.md "Data-schema warning").
 
 ## 4. Assets

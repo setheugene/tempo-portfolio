@@ -1,0 +1,15 @@
+/**
+ * Full Screen Left Right — WYSIWYG heading colors.
+ *
+ * Figma colors the eyebrow (Heading One, so an h1) with text/keyphrase
+ * and the headline with text/heading. Both are scoped -fill roles, so
+ * they follow the Style picker (white on dark). :where() keeps the
+ * specificity at zero, so an editor's Formats -> Color span still wins.
+ */
+.tempo-full-screen-left-right .tempo-prose :where(h1) {
+	color: var(--color-keyphrase-fill);
+}
+
+.tempo-full-screen-left-right .tempo-prose :where(h2, h3, h4, h5, h6) {
+	color: var(--color-heading-fill);
+}

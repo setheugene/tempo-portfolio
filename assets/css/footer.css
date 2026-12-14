@@ -1,0 +1,17 @@
+/**
+ * Site footer (footer.php) — only what utilities can't express.
+ *
+ * Topographic lines (Figma node 2160:1787): assets/img/topo-wide.svg
+ * used as a mask over a solid colour, like card-content.css. Figma
+ * draws them mid-1 at 25% on dark-1. The footer is always .theme-dark,
+ * where no scoped role resolves to mid-1, so this reads the fixed
+ * --color-swatch-mid-1 token (same in every scope).
+ *
+ * Anchored top-left at the drawing's natural size (Figma crops it the
+ * same way rather than stretching it), and never narrower than the
+ * footer so very wide screens don't show a gap on the right.
+ */
+.tempo-footer-topo {
+	background-color: color-mix(in srgb, var(--color-swatch-mid-1) 25%, transparent);
+	mask: url('../img/topo-wide.svg') left top / max(1900px, 100%) auto no-repeat;
+}

@@ -1,0 +1,34 @@
+/**
+ * Scoped CSS for the Image Stack component.
+ *
+ * Only what utilities can't express: placing each photo from its
+ * preset custom properties (set inline by image-stack.php) plus the
+ * drag offset image-stack.js writes (--is-dx/--is-dy).
+ */
+
+.tempo-image-stack-photo {
+	position: absolute;
+	left: calc(50% + var(--is-x, 0%));
+	top: calc(50% + var(--is-y, 0%));
+	transform:
+		translate(-50%, -50%)
+		translate(var(--is-dx, 0px), var(--is-dy, 0px))
+		rotate(var(--is-r, 0deg));
+}
+
+/* Set by image-stack.js once dragging works. touch-action: none stops
+   a drag on a photo from scrolling the page instead. */
+[data-is-enhanced] .tempo-image-stack-photo {
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+}
+
+[data-is-enhanced] .tempo-image-stack-photo[data-is-dragging] {
+	cursor: grabbing;
+}
+
+.tempo-image-stack-photo:focus-visible {
+	outline: 2px solid var(--color-foreground-fill);
+	outline-offset: 4px;
+}

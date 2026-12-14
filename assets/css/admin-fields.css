@@ -72,9 +72,13 @@
  * Headings need nothing extra: wp-content.css doesn't style them, so
  * app.css's h1-h6 rules apply as-is. Scoped to `body` specifically —
  * the front end's .tempo-prose is always a wrapping <div>, so this
- * never matches there.
+ * never matches there. margin: 0 drops wp-content.css's own 9px/10px
+ * body margin so the 40px padding is the only inset around the
+ * content.
  */
 body.tempo-prose {
+	margin: 0;
+	padding: 40px;
 	background: var(--color-background-fill);
 	color: var(--color-foreground-fill);
 	font-family: var(--font-sans);

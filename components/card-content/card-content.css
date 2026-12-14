@@ -15,8 +15,33 @@
  * light/accent scopes (white in dark, so they stay visible there).
  */
 .tempo-card-content-topo {
+	height: 100%;
 	background-color: color-mix(in srgb, var(--color-primary-fill) 25%, transparent);
 	mask: url('../../assets/img/topo.svg') center / 100% 100% no-repeat;
+}
+
+/*
+ * From lg, where the intro card is sticky, the lines are pinned too:
+ * the layer is one viewport tall (below the nav) and sticks inside its
+ * section-sized parent, so only the cards scroll over it. It pins as
+ * the section's top reaches the nav, which is the same moment the card
+ * pins (the card sits the section's 80px padding below it), and lets go
+ * when the section ends. min() keeps it inside a section shorter than
+ * the viewport, since the section can't clip it (no overflow, see
+ * card-content.php). This is the same sticky mechanism as the card, not
+ * scroll-linked motion: nothing reads the scroll position.
+ */
+@media (min-width: 1024px) {
+	.tempo-card-content-topo {
+		position: sticky;
+		top: var(--nav-height);
+		height: min(calc(100vh - var(--nav-height)), 100%);
+	}
+
+	body.admin-bar .tempo-card-content-topo {
+		top: calc(var(--nav-height) + 32px);
+		height: min(calc(100vh - var(--nav-height) - 32px), 100%);
+	}
 }
 
 /*

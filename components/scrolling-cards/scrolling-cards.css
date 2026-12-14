@@ -1,0 +1,63 @@
+/**
+ * Scoped CSS for the Scrolling Cards component.
+ *
+ * Only what utilities can't express: the topo-lines mask, the sticky
+ * card's offset and viewport-based height (both have to know about
+ * the WP admin bar), and list-item spacing inside the card WYSIWYGs.
+ */
+
+/*
+ * Topographic lines, stretched to fill the section. topo-tall.svg is
+ * the same artwork as topo.svg (card-content), cropped by Figma to
+ * this section's tall proportions so it distorts less. Used as a mask
+ * over a solid colour, so the lines follow the section's .theme-*
+ * scope. Figma draws them as dark-1 at 20%, which is primary-fill in
+ * the light/accent scopes (white in dark, so they stay visible there).
+ */
+.tempo-scrolling-cards-topo {
+	background-color: color-mix(in srgb, var(--color-primary-fill) 20%, transparent);
+	mask: url('../../assets/img/topo-tall.svg') center / 100% 100% no-repeat;
+}
+
+/*
+ * Sticky intro card, from lg (position: sticky is the lg:sticky utility
+ * in the markup): pinned 40px below the fixed nav, and as tall as the
+ * viewport minus the nav and 40px above + 40px below. min-height, not
+ * height, so a long intro on a short screen grows instead of spilling
+ * out of the card. For logged-in users the admin bar pushes the nav
+ * down (layout.css), so both values account for it; from lg the admin
+ * bar is always 32px.
+ */
+@media (width >= 64rem) {
+	.tempo-scrolling-cards-intro {
+		top: calc(var(--nav-height) + 40px);
+		min-height: calc(100vh - var(--nav-height) - 80px);
+	}
+
+	body.admin-bar .tempo-scrolling-cards-intro {
+		top: calc(var(--nav-height) + 40px + 32px);
+		min-height: calc(100vh - var(--nav-height) - 80px - 32px);
+	}
+}
+
+/*
+ * WYSIWYG heading colors. Figma colors the eyebrow (Heading One, so an
+ * h1) with text/keyphrase and headlines with text/heading. Both are
+ * scoped -fill roles, so they follow the Card Style picker. :where()
+ * keeps specificity at zero so a Formats -> Color span still wins.
+ */
+.tempo-scrolling-cards .tempo-prose :where(h1) {
+	color: var(--color-keyphrase-fill);
+}
+
+.tempo-scrolling-cards .tempo-prose :where(h2, h3, h4, h5, h6) {
+	color: var(--color-heading-fill);
+}
+
+/*
+ * Figma spaces list items a full blank line apart (20px), not the
+ * default tight .tempo-prose list rhythm.
+ */
+.tempo-scrolling-cards .tempo-prose :where(ul, ol) > :not(:last-child) {
+	margin-block-end: calc(var(--spacing) * 5);
+}

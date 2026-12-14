@@ -77,3 +77,66 @@
 		transform: rotate(180deg);
 	}
 }
+
+/*
+ * Folding wordmark (inc/navigation.php's tempo_render_nav_wordmark(),
+ * driven by assets/js/wordmark.js). Every non-initial letter is a
+ * .tempo-wordmark-fold whose layout width AND horizontal scale both
+ * come from one animatable number, --tempo-wordmark-fold (1 = full
+ * letter, 0 = gone). Scaling the glyph by the same factor as its box
+ * makes each letter squash narrower in place rather than being
+ * clipped. Both directions use smooth easing with no overshoot.
+ *
+ * --w is each letter's natural width in em, measured by wordmark.js
+ * once fonts load; nothing here applies until it adds .is-ready, so
+ * without JS the full name just renders as normal text. Registered
+ * with @property so it can transition; a browser without @property
+ * support snaps between states instead of animating.
+ */
+@property --tempo-wordmark-fold {
+	syntax: '<number>';
+	inherits: false;
+	initial-value: 1;
+}
+
+@layer components {
+	.tempo-wordmark {
+		--tempo-wordmark-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+		white-space: nowrap;
+	}
+
+	.tempo-wordmark.is-ready .tempo-wordmark-fold {
+		display: inline-block;
+		white-space: pre;
+		width: calc(var(--w) * var(--tempo-wordmark-fold));
+		transform: scaleX(var(--tempo-wordmark-fold));
+		transform-origin: left center;
+
+		/* Growing back (hover/focus): smooth ease-out, left to right. */
+		transition: --tempo-wordmark-fold 600ms var(--tempo-wordmark-ease);
+		transition-delay: calc(var(--i) * 30ms);
+	}
+
+	/* Collapsed to initials: smooth ease-in-out, last letter first. */
+	.tempo-wordmark.is-collapsed .tempo-wordmark-fold {
+		--tempo-wordmark-fold: 0;
+		transition-duration: 450ms;
+		transition-timing-function: cubic-bezier(0.55, 0, 0.45, 1);
+		transition-delay: calc((var(--n) - 1 - var(--i)) * 30ms);
+	}
+
+	/* Hover or keyboard focus on the home link opens the full name again. */
+	.tempo-wordmark-link:is(:hover, :focus-visible) .tempo-wordmark.is-collapsed .tempo-wordmark-fold {
+		--tempo-wordmark-fold: 1;
+		transition-duration: 600ms;
+		transition-timing-function: var(--tempo-wordmark-ease);
+		transition-delay: calc(var(--i) * 30ms);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tempo-wordmark.is-ready .tempo-wordmark-fold {
+			transition: none !important;
+		}
+	}
+}

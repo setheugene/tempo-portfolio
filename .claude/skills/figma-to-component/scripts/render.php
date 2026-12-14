@@ -79,6 +79,16 @@ function esc_html__( $text ) {
 function esc_attr__( $text ) {
 	return esc_attr( $text );
 }
+function esc_html_e( $text ) {
+	echo esc_html( $text ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the esc_html() stub.
+}
+function esc_attr_e( $text ) {
+	echo esc_attr( $text ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the esc_attr() stub.
+}
+function wp_unique_id( $prefix = '' ) {
+	static $id = 0;
+	return $prefix . ( ++$id );
+}
 function esc_html( $text ) {
 	return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' );
 }
@@ -106,6 +116,13 @@ function apply_filters( $tag, $value ) {
 		return '<p>' . implode( "</p>\n<p>", array_map( 'nl2br', $paras ) ) . '</p>';
 	}
 	return $value;
+}
+function wp_get_attachment_image_src( $image ) {
+	if ( ! is_string( $image ) || '' === $image ) {
+		return false;
+	}
+	$size = @getimagesize( $image ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- unreachable URL just means no size.
+	return $size ? array( $image, $size[0], $size[1], false ) : array( $image, 0, 0, false );
 }
 function wp_get_attachment_image_url( $image ) {
 	return is_string( $image ) ? $image : '';

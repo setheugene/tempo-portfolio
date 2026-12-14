@@ -1,0 +1,32 @@
+/**
+ * Scoped CSS for the Process Steps component.
+ *
+ * Only what utilities can't express: the topo-lines mask on the intro
+ * panel and hiding the strip's scrollbar once the arrows take over.
+ */
+
+/*
+ * Topographic lines behind the intro panel, same mask technique as
+ * card-content.css so they follow the .theme-* scope. Figma places the
+ * 800px artwork at (-155px, -141px) and crops it; past ~645px wide (the
+ * stacked mobile/tablet panel) it scales up so it still reaches the
+ * right edge.
+ *
+ * Figma draws the lines in mid-1 at 25%. No scoped role resolves to
+ * mid-1 on the dark surface, so this uses primary-fill (white in dark,
+ * dark-1 in light/accent) at a lower strength to read about the same.
+ */
+.tempo-process-steps-topo {
+	background-color: color-mix(in srgb, var(--color-primary-fill) 15%, transparent);
+	mask: url('../../assets/img/topo.svg') left -155px top -141px / max(800px, calc(100% + 155px)) auto no-repeat;
+}
+
+/* process-steps.js sets this once the arrows are showing; without JS
+   the native scrollbar stays as the visible affordance. */
+.tempo-process-steps-track[data-ps-enhanced] {
+	scrollbar-width: none;
+}
+
+.tempo-process-steps-track[data-ps-enhanced]::-webkit-scrollbar {
+	display: none;
+}

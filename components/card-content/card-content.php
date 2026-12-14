@@ -13,6 +13,11 @@
  * scroll), or it would become the sticky element's scroll container
  * and the card would never stick. That's why the section has no
  * overflow-hidden, unlike home-hero.php.
+ *
+ * Each card (intro, steps, CTA) carries .fade-in itself, so the whole
+ * card fades up rather than just its text. The cards sit on top of the
+ * section's background, which stays solid; only the section root and
+ * the topo layer are never faded.
  */
 
 $style = get_sub_field( 'style' );
@@ -51,13 +56,16 @@ $card_class = 'theme-' . $card_style . ' bg-background-fill text-foreground-fill
 	class="tempo-card-content theme-spacing theme-<?php echo esc_attr( $style ); ?> tempo-container relative isolate bg-background-fill text-foreground-fill"
 	data-component="card-content"
 >
-	<div class="tempo-card-content-topo tempo-bleed pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
+	<?php // The outer layer spans the section; from lg the inner one sticks to the viewport so the lines stay put while the cards scroll (see card-content.css). ?>
+	<div class="tempo-bleed pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+		<div class="tempo-card-content-topo"></div>
+	</div>
 
 	<?php if ( $headline || $intro || $steps ) : ?>
 		<div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
 			<?php if ( $headline || $intro ) : ?>
-				<div class="tempo-card-content-intro <?php echo esc_attr( $card_class ); ?> p-6 lg:sticky lg:self-start">
-					<div class="fade-in">
+				<div class="tempo-card-content-intro fade-in <?php echo esc_attr( $card_class ); ?> p-6 lg:sticky lg:self-start">
+					<div>
 						<?php if ( $headline ) : ?>
 							<h2 class="text-heading-3 text-heading-fill"><?php echo esc_html( $headline ); ?></h2>
 						<?php endif; ?>
@@ -72,8 +80,8 @@ $card_class = 'theme-' . $card_style . ' bg-background-fill text-foreground-fill
 			<?php if ( $steps ) : ?>
 				<ol role="list" class="flex flex-col gap-8 <?php echo ( $headline || $intro ) ? 'lg:col-span-2 lg:pt-30' : 'lg:col-span-3'; ?>">
 					<?php foreach ( $steps as $index => $step ) : ?>
-						<li class="<?php echo esc_attr( $card_class ); ?> p-5 md:w-[calc(50%-1rem)] md:even:self-end">
-							<div class="fade-in flex flex-col gap-8">
+						<li class="fade-in <?php echo esc_attr( $card_class ); ?> p-5 md:w-[calc(50%-1rem)] md:even:self-end">
+							<div class="flex flex-col gap-8">
 								<?php // Decorative: the <ol> already conveys the order to assistive tech. ?>
 								<span aria-hidden="true"><?php echo esc_html( sprintf( '%02d.', $index + 1 ) ); ?></span>
 
@@ -95,8 +103,8 @@ $card_class = 'theme-' . $card_style . ' bg-background-fill text-foreground-fill
 	<?php endif; ?>
 
 	<?php if ( $cta_heading || $has_button ) : ?>
-		<div class="<?php echo esc_attr( $card_class ); ?> p-5 <?php echo ( $headline || $intro || $steps ) ? 'mt-12 md:mt-20' : ''; ?>">
-			<div class="fade-in flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between">
+		<div class="fade-in <?php echo esc_attr( $card_class ); ?> p-5 <?php echo ( $headline || $intro || $steps ) ? 'mt-12 md:mt-20' : ''; ?>">
+			<div class="flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between">
 				<?php if ( $cta_heading ) : ?>
 					<p class="text-heading-5 font-heading mb-0"><?php echo esc_html( $cta_heading ); ?></p>
 				<?php endif; ?>

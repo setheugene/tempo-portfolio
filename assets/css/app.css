@@ -12,6 +12,7 @@
 @import './motion.css';
 @import './buttons.css';
 @import './navigation.css';
+@import './footer.css';
 
 @layer base {
 	body {

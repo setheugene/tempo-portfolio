@@ -6,3 +6,4 @@
 
 import './navigation.js';
 import './animate.js';
+import './wordmark.js';

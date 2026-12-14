@@ -72,6 +72,44 @@ add_action(
 				),
 			)
 		);
+
+		/*
+		 * Menu-level (not item-level) settings for the footer link
+		 * columns. Shown under Appearance -> Menus' "Menu Settings" once
+		 * the menu is assigned to Footer Menu 1 or 2. Read by
+		 * tempo_get_footer_menu_heading().
+		 */
+		acf_add_local_field_group(
+			array(
+				'key'      => 'group_tempo_nav_footer_menu',
+				'title'    => __( 'Footer Column Settings', 'tempo' ),
+				'fields'   => array(
+					array(
+						'key'          => 'field_tempo_nav_footer_heading',
+						'name'         => 'footer_heading',
+						'label'        => __( 'Column Heading', 'tempo' ),
+						'instructions' => __( 'Shown above this menu\'s links in the footer. Leave blank to use the menu name.', 'tempo' ),
+						'type'         => 'text',
+					),
+				),
+				'location' => array(
+					array(
+						array(
+							'param'    => 'nav_menu',
+							'operator' => '==',
+							'value'    => 'location/footer_1',
+						),
+					),
+					array(
+						array(
+							'param'    => 'nav_menu',
+							'operator' => '==',
+							'value'    => 'location/footer_2',
+						),
+					),
+				),
+			)
+		);
 	}
 );
 
@@ -92,13 +130,71 @@ function tempo_get_nav_link_style_class( WP_Post $item ): string {
 }
 
 /**
+ * The site name as a folding text wordmark: every letter after each
+ * word's first one (and the spaces between words) is its own
+ * .tempo-wordmark-fold span, so assets/js/wordmark.js can collapse the
+ * name down to its initials ("Seth Wills" -> "SW") after page load and
+ * assets/css/navigation.css can spring it back open on hover/focus.
+ *
+ * The visible letters are aria-hidden and a .sr-only copy carries the
+ * link's accessible name, so assistive tech never reads it letter by
+ * letter or as just the initials. Without JS it simply stays the full
+ * name.
+ */
+function tempo_render_nav_wordmark(): void {
+	$name  = get_bloginfo( 'name' );
+	$chars = mb_str_split( $name );
+
+	// Each word's first letter is an initial that stays visible; every
+	// other character (spaces included) folds away.
+	$letters = array();
+	$folds   = 0;
+	foreach ( $chars as $index => $char ) {
+		$is_space      = '' === trim( $char );
+		$is_word_start = 0 === $index || '' === trim( $chars[ $index - 1 ] );
+		$is_initial    = ! $is_space && $is_word_start;
+
+		$letters[] = array(
+			'char' => $char,
+			'fold' => $is_initial ? null : $folds++,
+		);
+	}
+	?>
+	<span
+		class="tempo-wordmark font-heading text-heading-5 font-semibold tracking-[-0.09em] text-heading-fill"
+		style="--n: <?php echo (int) $folds; ?>"
+		data-wordmark
+	>
+		<span class="sr-only"><?php echo esc_html( $name ); ?></span>
+		<span aria-hidden="true">
+			<?php
+			foreach ( $letters as $letter ) {
+				if ( null === $letter['fold'] ) {
+					echo esc_html( $letter['char'] );
+					continue;
+				}
+
+				printf(
+					'<span class="tempo-wordmark-fold" style="--i: %d">%s</span>',
+					(int) $letter['fold'],
+					esc_html( $letter['char'] )
+				);
+			}
+			?>
+		</span>
+	</span>
+	<?php
+}
+
+/**
  * The home link: Theme Options > Nav Settings > Logo, or the site name
- * as a text wordmark if no logo is set.
+ * as a folding text wordmark (tempo_render_nav_wordmark()) if no logo
+ * is set.
  */
 function tempo_render_nav_logo(): void {
 	$logo_id = tempo_option( 'nav_logo' );
 	?>
-	<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="inline-flex shrink-0 items-center" rel="home">
+	<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="tempo-wordmark-link inline-flex shrink-0 items-center" rel="home">
 		<?php if ( $logo_id ) : ?>
 			<?php
 			echo wp_get_attachment_image(
@@ -112,7 +208,7 @@ function tempo_render_nav_logo(): void {
 			);
 			?>
 		<?php else : ?>
-			<span class="font-heading text-heading-5 font-semibold tracking-[-0.09em] text-heading-fill"><?php bloginfo( 'name' ); ?></span>
+			<?php tempo_render_nav_wordmark(); ?>
 		<?php endif; ?>
 	</a>
 	<?php

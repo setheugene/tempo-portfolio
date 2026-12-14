@@ -1,166 +1,163 @@
 <?php
 /**
- * Site footer.
+ * Site footer (Figma node 2160:1786). Always the dark scope: it has no
+ * Style picker, unlike page components. Content comes from Theme
+ * Options > Footer (logo, tagline, call to action, copyright) and
+ * Information (social links); the two link columns are the Footer
+ * Menu 1 / Footer Menu 2 locations, titled with each menu's Column
+ * Heading field, or its name if that's blank.
  *
  * @package Tempo
  */
 
 $footer_logo_id     = tempo_option( 'footer_logo' );
+$footer_tagline     = tempo_option( 'footer_tagline' );
+$footer_cta_title   = tempo_option( 'footer_cta_title' );
+$footer_cta_link    = tempo_option( 'footer_cta_link', array() );
+$footer_cta_url     = is_array( $footer_cta_link ) ? ( $footer_cta_link['url'] ?? '' ) : '';
+$footer_cta_label   = is_array( $footer_cta_link ) ? ( $footer_cta_link['title'] ?? '' ) : '';
+$footer_cta_target  = is_array( $footer_cta_link ) ? ( $footer_cta_link['target'] ?? '' ) : '';
 $social_links       = tempo_option( 'social_links', array() );
-$address            = tempo_option( 'address' );
-$phone              = tempo_option( 'phone' );
-$email              = tempo_option( 'email' );
 $copyright_override = tempo_option( 'copyright_override' );
 $privacy_policy_url = get_privacy_policy_url();
 $platform_labels    = tempo_get_social_platforms();
+
+$footer_menus = array(
+	'footer_1' => __( 'Footer Menu 1', 'tempo' ),
+	'footer_2' => __( 'Footer Menu 2', 'tempo' ),
+);
 ?>
-<footer class="site-footer">
+<footer class="site-footer theme-dark relative overflow-clip bg-background-fill text-foreground-fill">
+	<div class="tempo-footer-topo pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-	<div class="theme-dark bg-background-fill text-foreground-fill">
-		<div class="tempo-container py-16">
-			<div class="grid grid-cols-1 gap-12 md:grid-cols-[3fr_2fr_2fr_2fr]">
+	<div class="tempo-container relative pt-16 pb-3 lg:pt-10">
+		<div class="grid grid-cols-1 gap-8 text-center sm:grid-cols-2 lg:grid-cols-[3fr_2fr_2fr_2fr] lg:text-left">
 
-				<div class="flex flex-col items-center gap-4">
-					<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="inline-block">
-						<?php if ( $footer_logo_id ) : ?>
-							<?php
-							echo wp_get_attachment_image(
-								$footer_logo_id,
-								'medium',
-								false,
-								array(
-									'class' => 'h-12 w-auto max-w-[200px]',
-									'alt'   => get_bloginfo( 'name' ),
-								)
-							);
-							?>
-						<?php else : ?>
-							<span class="text-lg font-bold text-foreground-fill"><?php bloginfo( 'name' ); ?></span>
-						<?php endif; ?>
-					</a>
+			<div class="flex flex-col items-center gap-2 sm:col-span-2 lg:col-span-1">
+				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="inline-block" rel="home">
+					<?php if ( $footer_logo_id ) : ?>
+						<?php
+						echo wp_get_attachment_image(
+							$footer_logo_id,
+							'medium',
+							false,
+							array(
+								'class' => 'h-14 w-auto max-w-[280px]',
+								'alt'   => get_bloginfo( 'name' ),
+							)
+						);
+						?>
+					<?php else : ?>
+						<span class="font-heading text-heading-3 font-semibold tracking-[-0.05em] text-heading-fill"><?php bloginfo( 'name' ); ?></span>
+					<?php endif; ?>
+				</a>
+				<?php if ( $footer_tagline ) : ?>
+					<p class="text-center font-heading text-heading-6 text-heading-fill">
+						<?php echo wp_kses( $footer_tagline, array( 'br' => array() ) ); ?>
+					</p>
+				<?php endif; ?>
+			</div>
 
-					<?php if ( ! empty( $social_links ) ) : ?>
-						<ul class="flex items-center gap-4">
-							<?php foreach ( $social_links as $social_link ) : ?>
-								<?php
-								$platform = $social_link['platform'] ?? '';
-								$url      = $social_link['url'] ?? '';
-								$icon     = $platform ? tempo_get_social_icon( $platform ) : '';
+			<?php foreach ( $footer_menus as $location => $fallback_label ) : ?>
+				<?php
+				if ( ! has_nav_menu( $location ) ) {
+					continue;
+				}
 
-								if ( ! $icon || ! $url ) {
-									continue;
-								}
+				$menu_name = tempo_get_footer_menu_heading( $location, $fallback_label );
+				?>
+				<nav aria-label="<?php echo esc_attr( $menu_name ); ?>">
+					<h2 class="mb-3 font-sans text-paragraph-lg font-bold text-heading-fill"><?php echo esc_html( $menu_name ); ?></h2>
+					<?php
+					wp_nav_menu(
+						array(
+							'theme_location' => $location,
+							'container'      => false,
+							'depth'          => 1,
+							'menu_class'     => 'flex flex-col items-center gap-3 lg:items-start [&_a]:duration-300',
+							'fallback_cb'    => false,
+						)
+					);
+					?>
+				</nav>
+			<?php endforeach; ?>
 
-								$label = $platform_labels[ $platform ] ?? $platform;
-								?>
-								<li>
-									<a
-										href="<?php echo esc_url( $url ); ?>"
-										target="_blank"
-										rel="noopener noreferrer"
-										class="block h-5 w-5 text-foreground-fill duration-300 hover:opacity-75"
-										aria-label="<?php echo esc_attr( $label ); ?>"
-									>
-										<?php echo $icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted, theme-authored inline SVG from tempo_get_social_icon(), not user input. ?>
-									</a>
-								</li>
-							<?php endforeach; ?>
-						</ul>
+			<?php if ( $footer_cta_title || ( $footer_cta_url && $footer_cta_label ) ) : ?>
+				<div class="flex flex-col items-center gap-5 sm:col-span-2 lg:col-span-1 lg:items-start">
+					<?php if ( $footer_cta_title ) : ?>
+						<h2 class="font-sans text-paragraph-lg font-bold text-heading-fill"><?php echo esc_html( $footer_cta_title ); ?></h2>
+					<?php endif; ?>
+					<?php if ( $footer_cta_url && $footer_cta_label ) : ?>
+						<a
+							href="<?php echo esc_url( $footer_cta_url ); ?>"
+							class="tempo-btn tempo-btn-primary"
+							<?php if ( '_blank' === $footer_cta_target ) : ?>
+								target="_blank" rel="noopener noreferrer"
+							<?php endif; ?>
+						>
+							<?php echo esc_html( $footer_cta_label ); ?>
+							<?php if ( '_blank' === $footer_cta_target ) : ?>
+								<span class="sr-only"><?php esc_html_e( '(opens in a new tab)', 'tempo' ); ?></span>
+							<?php endif; ?>
+						</a>
 					<?php endif; ?>
 				</div>
+			<?php endif; ?>
 
-				<div class="text-center md:text-left">
-					<h2 class="text-sm font-semibold uppercase tracking-wide text-muted-foreground-fill">
-						<?php esc_html_e( 'Location', 'tempo' ); ?>
-					</h2>
-					<div class="mt-4 space-y-2 text-sm">
-						<?php if ( $address ) : ?>
-							<p class="whitespace-pre-line"><?php echo esc_html( $address ); ?></p>
-						<?php endif; ?>
-						<?php if ( $phone ) : ?>
-							<p>
-								<a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $phone ) ); ?>" class="duration-300 hover:underline">
-									<?php echo esc_html( $phone ); ?>
-								</a>
-							</p>
-						<?php endif; ?>
-						<?php if ( $email ) : ?>
-							<p>
-								<a href="mailto:<?php echo esc_attr( antispambot( $email ) ); ?>" class="duration-300 hover:underline">
-									<?php echo esc_html( antispambot( $email ) ); ?>
-								</a>
-							</p>
-						<?php endif; ?>
-					</div>
-				</div>
-
-				<div class="text-center md:text-left">
-					<h2 class="text-sm font-semibold uppercase tracking-wide text-muted-foreground-fill">
-						<?php echo esc_html( tempo_get_nav_menu_name( 'footer_1', __( 'Menu', 'tempo' ) ) ); ?>
-					</h2>
-					<nav class="mt-4" aria-label="<?php esc_attr_e( 'Footer Menu 1', 'tempo' ); ?>">
-						<?php
-						wp_nav_menu(
-							array(
-								'theme_location' => 'footer_1',
-								'container'      => false,
-								'menu_class'     => 'flex flex-col items-center gap-2 text-sm md:items-start',
-								'fallback_cb'    => false,
-							)
-						);
-						?>
-					</nav>
-				</div>
-
-				<div class="text-center md:text-left">
-					<h2 class="text-sm font-semibold uppercase tracking-wide text-muted-foreground-fill">
-						<?php echo esc_html( tempo_get_nav_menu_name( 'footer_2', __( 'Menu', 'tempo' ) ) ); ?>
-					</h2>
-					<nav class="mt-4" aria-label="<?php esc_attr_e( 'Footer Menu 2', 'tempo' ); ?>">
-						<?php
-						wp_nav_menu(
-							array(
-								'theme_location' => 'footer_2',
-								'container'      => false,
-								'menu_class'     => 'flex flex-col items-center gap-2 text-sm md:items-start',
-								'fallback_cb'    => false,
-							)
-						);
-						?>
-					</nav>
-				</div>
-
-			</div>
 		</div>
-	</div>
 
-	<div class="theme-light bg-background-fill text-foreground-fill border-t border-border-fill">
-		<div class="tempo-container py-6">
-			<div class="flex flex-col items-center justify-between gap-2 text-sm text-muted-foreground-fill md:flex-row">
-				<p>
+		<div class="mt-8 flex flex-col-reverse items-center justify-between gap-4 border-t border-border-fill pt-3 md:flex-row">
+			<p class="flex flex-col items-center gap-2 font-heading text-paragraph-sm md:flex-row md:gap-0">
+				<span>
 					<?php if ( $copyright_override ) : ?>
 						<?php echo esc_html( $copyright_override ); ?>
 					<?php else : ?>
-						&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?>.
-						<?php esc_html_e( 'All rights reserved.', 'tempo' ); ?>
+						&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?>
 					<?php endif; ?>
-					<?php if ( $privacy_policy_url ) : ?>
-						<span aria-hidden="true">&middot;</span>
-						<a href="<?php echo esc_url( $privacy_policy_url ); ?>" class="duration-300 hover:underline">
-							<?php esc_html_e( 'Privacy Policy', 'tempo' ); ?>
-						</a>
-					<?php endif; ?>
-				</p>
-				<p>
-					<a href="https://sethwills.com" target="_blank" rel="noopener noreferrer" class="duration-300 hover:underline">
-						<?php echo esc_html( 'Designed & Developed by Seth Wills' ); ?>
-						<span class="sr-only">(<?php esc_html_e( 'opens in a new tab', 'tempo' ); ?>)</span>
-					</a>
-				</p>
-			</div>
+				</span>
+				<span class="mx-3 hidden md:inline" aria-hidden="true">|</span>
+				<span><?php esc_html_e( 'Built on Tempo theme', 'tempo' ); ?></span>
+				<?php if ( $privacy_policy_url ) : ?>
+					<span class="mx-3 hidden md:inline" aria-hidden="true">|</span>
+					<a href="<?php echo esc_url( $privacy_policy_url ); ?>" class="duration-300"><?php esc_html_e( 'Privacy Policy', 'tempo' ); ?></a>
+				<?php endif; ?>
+			</p>
+
+			<?php if ( ! empty( $social_links ) ) : ?>
+				<ul class="flex items-center gap-3" role="list">
+					<?php foreach ( $social_links as $social_link ) : ?>
+						<?php
+						$platform = $social_link['platform'] ?? '';
+						$url      = $social_link['url'] ?? '';
+						$icon     = $platform ? tempo_get_social_icon( $platform ) : '';
+
+						if ( ! $icon || ! $url ) {
+							continue;
+						}
+
+						$label = $platform_labels[ $platform ] ?? $platform;
+						?>
+						<li>
+							<a
+								href="<?php echo esc_url( $url ); ?>"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="block size-8 text-social-button-fill duration-300 hover:opacity-75 [&_svg]:size-full"
+							>
+								<?php echo $icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- trusted, theme-authored inline SVG from tempo_get_social_icon(), not user input. ?>
+								<span class="sr-only">
+									<?php
+									/* translators: %s: social platform name, e.g. LinkedIn. */
+									echo esc_html( sprintf( __( '%s (opens in a new tab)', 'tempo' ), $label ) );
+									?>
+								</span>
+							</a>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
 		</div>
 	</div>
-
 </footer>
 
 <?php wp_footer(); ?>
