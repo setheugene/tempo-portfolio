@@ -1,0 +1,133 @@
+/**
+ * Single post (single.php, Figma node 2216:1814). Only what utilities
+ * in the template can't express: rules for editor-authored post HTML,
+ * the sticky sidebar offset, and the centered 9-of-12-column width.
+ *
+ * In the global bundle rather than a component file because single.php
+ * is a template, not a component (no conditional enqueue exists for
+ * templates). It's small.
+ */
+
+@layer components {
+	/*
+	 * Post headings. Figma sets the content's section headings at 40px,
+	 * so in post content an H2 takes Heading Four's size and each level
+	 * below steps down one (the base layer's h2 = Heading Two is a
+	 * page-title size, far too big mid-article). :where() keeps this at
+	 * the same specificity as app.css's .tempo-type-* Formats classes,
+	 * which come later and so still win.
+	 */
+	.tempo-post-content :where(h2, h3, h4, h5, h6) {
+		color: var(--color-heading-fill);
+		scroll-margin-top: calc(var(--nav-height) + 32px);
+	}
+
+	.tempo-post-content :where(h2, h3, h4, h5, h6):not(:first-child) {
+		margin-top: 40px;
+	}
+
+	.tempo-post-content :where(h2) {
+		font-size: var(--text-heading-4);
+		line-height: var(--text-heading-4--line-height);
+		font-weight: var(--text-heading-4--font-weight);
+	}
+
+	.tempo-post-content :where(h3) {
+		font-size: var(--text-heading-5);
+		line-height: var(--text-heading-5--line-height);
+		font-weight: var(--text-heading-5--font-weight);
+	}
+
+	.tempo-post-content :where(h4, h5, h6) {
+		font-size: var(--text-heading-6);
+		line-height: var(--text-heading-6--line-height);
+		font-weight: var(--text-heading-6--font-weight);
+	}
+
+	/* Block-editor images, embeds, galleries: full column width, 20px
+	   below like any other block (spacing.css's flow list has no figure). */
+	.tempo-post-content :where(figure) {
+		margin: 0 0 20px;
+	}
+
+	.tempo-post-content :where(figure):last-child {
+		margin-bottom: 0;
+	}
+
+	/* Figma runs post images the full column width. Only unaligned image
+	   blocks: left/right/center aligned ones keep the editor's choice. */
+	.tempo-post-content :where(.wp-block-image:not(.alignleft, .alignright, .aligncenter) img) {
+		width: 100%;
+		height: auto;
+	}
+
+	.tempo-post-content :where(figcaption) {
+		margin-top: 8px;
+		font-size: var(--text-paragraph-sm);
+		color: var(--color-muted-foreground-fill);
+	}
+
+	/* "Back to all articles": Figma's secondary-button/static, the body
+	   color, with a left arrow. Not .tempo-link-arrow, whose arrow
+	   trails and points right. */
+	.tempo-back-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		align-self: flex-start;
+		color: var(--color-foreground-fill);
+		text-decoration-line: none;
+	}
+
+	.tempo-toc-link {
+		color: var(--color-foreground-fill);
+		text-decoration-line: none;
+	}
+
+	.tempo-back-link:hover,
+	.tempo-toc-link:hover {
+		color: var(--color-foreground-fill);
+		text-decoration-line: underline;
+		text-underline-offset: 2px;
+	}
+
+	.tempo-back-link svg {
+		flex-shrink: 0;
+		transition: translate 300ms ease;
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.tempo-back-link:hover svg {
+			translate: -0.25em 0;
+		}
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html:has(.tempo-post-content) {
+		scroll-behavior: smooth;
+	}
+}
+
+@media (min-width: 1024px) {
+	/* Sticky sidebar (lg:sticky in the markup), 32px below the fixed nav,
+	   lower by the admin bar (always 32px at this width) when logged in. */
+	.tempo-post-sidebar {
+		top: calc(var(--nav-height) + 32px);
+	}
+
+	body.admin-bar .tempo-post-sidebar {
+		top: calc(var(--nav-height) + 64px);
+	}
+
+	body.admin-bar .tempo-post-content :where(h2, h3, h4, h5, h6) {
+		scroll-margin-top: calc(var(--nav-height) + 64px);
+	}
+
+	/* No jump links: the content keeps the width of 9 of the 12 grid
+	   columns (32px gaps, gap-8) and is centered. */
+	.tempo-post-centered {
+		width: calc((100% - 11 * 2rem) * 9 / 12 + 8 * 2rem);
+		margin-inline: auto;
+	}
+}

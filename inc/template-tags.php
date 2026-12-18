@@ -69,3 +69,43 @@ function tempo_get_footer_menu_heading( string $location, string $fallback = '' 
 
 	return tempo_get_nav_menu_name( $location, $fallback );
 }
+
+/**
+ * The page numbers a pagination bar shows, with null marking a "…" gap.
+ *
+ * Always the first and last $end_size pages, plus $mid_size either
+ * side of the current one (Figma: "1 2 3 … 8 9 10" on page 1 of 10).
+ * A gap of a single page shows that page instead of a "…" that would
+ * take the same room.
+ *
+ * @param int $current  Current page, 1-based.
+ * @param int $total    Total pages.
+ * @param int $end_size Pages always shown at each end.
+ * @param int $mid_size Pages shown either side of the current one.
+ * @return array<int|null>
+ */
+function tempo_get_pagination_pages( int $current, int $total, int $end_size = 3, int $mid_size = 1 ): array {
+	$shown = array();
+
+	for ( $page = 1; $page <= $total; $page++ ) {
+		if ( $page <= $end_size || $page > $total - $end_size || abs( $page - $current ) <= $mid_size ) {
+			$shown[] = $page;
+		}
+	}
+
+	$pages    = array();
+	$previous = 0;
+
+	foreach ( $shown as $page ) {
+		if ( 2 === $page - $previous ) {
+			$pages[] = $page - 1;
+		} elseif ( $page - $previous > 2 ) {
+			$pages[] = null;
+		}
+
+		$pages[]  = $page;
+		$previous = $page;
+	}
+
+	return $pages;
+}

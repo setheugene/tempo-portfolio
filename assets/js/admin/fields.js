@@ -57,6 +57,15 @@ function scopeFieldName( wysiwygField ) {
  * wysiwyg_tinymce_init). A WYSIWYG whose picker isn't in the row is
  * left alone.
  */
+/**
+ * The "row" a field's scope picker and WYSIWYG share: its flexible-
+ * content layout, or a group field marked `tempo-field-scope` (e.g. the
+ * Posts page's Blog Hero, inc/blog.php).
+ */
+function rowOf( field ) {
+	return field.$el.closest( '.layout, .tempo-field-scope' );
+}
+
 function syncRow( $row ) {
 	if ( ! $row || ! $row.length ) {
 		return;
@@ -81,7 +90,7 @@ function syncRow( $row ) {
 // e.g. ACF's lazy/delayed editor init).
 acf.addAction( 'wysiwyg_tinymce_init', ( editor, id, settings, field ) => {
 	editor.getBody().classList.add( 'tempo-prose' );
-	syncRow( field.$el.closest( '.layout' ) );
+	syncRow( rowOf( field ) );
 } );
 
 // Initial color state for Style fields already on the page when it
@@ -92,7 +101,7 @@ acf.addAction( 'wysiwyg_tinymce_init', ( editor, id, settings, field ) => {
 		// colored button preview, and may be the one a WYSIWYG follows.
 		if ( field.$el.hasClass( 'tempo-style-field' ) ) {
 			tagStyleButtons( field );
-			syncRow( field.$el.closest( '.layout' ) );
+			syncRow( rowOf( field ) );
 		}
 	} );
 } );
@@ -103,5 +112,5 @@ acf.addAction( 'change_field', ( field ) => {
 	if ( field.get( 'type' ) !== 'button_group' || ! field.$el.hasClass( 'tempo-style-field' ) ) {
 		return;
 	}
-	syncRow( field.$el.closest( '.layout' ) );
+	syncRow( rowOf( field ) );
 } );

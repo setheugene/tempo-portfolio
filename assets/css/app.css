@@ -13,6 +13,7 @@
 @import './buttons.css';
 @import './navigation.css';
 @import './footer.css';
+@import './single.css';
 
 @layer base {
 	body {
@@ -134,6 +135,39 @@
 		.tempo-prose :where(a):not(.tempo-btn-primary):not(.tempo-btn-ghost):not(.tempo-link-arrow):hover {
 			color: var(--color-hyperlink-hover-fill);
 			text-decoration-line: none;
+		}
+	}
+
+	/*
+	 * Blockquote (Figma node 2222:1894): inset 40px from md, a 4px
+	 * keyphrase-colored rule, and the quote in Heading Six in the same
+	 * color. Covers the block editor's quote block (its <p> and <cite>)
+	 * and a plain WYSIWYG <blockquote>.
+	 */
+	.tempo-prose :where(blockquote) {
+		margin-inline: 0;
+		padding: 0 0 0 20px;
+		border-left: 4px solid var(--color-keyphrase-fill);
+		color: var(--color-keyphrase-fill);
+		font-family: var(--font-heading);
+		font-size: var(--text-heading-6);
+		line-height: var(--text-heading-6--line-height);
+		font-weight: var(--text-heading-6--font-weight);
+	}
+
+	.tempo-prose :where(blockquote cite) {
+		display: block;
+		margin-top: 12px;
+		font-family: var(--font-sans);
+		font-size: var(--text-paragraph-sm);
+		font-style: normal;
+		font-weight: 400;
+		color: var(--color-foreground-fill);
+	}
+
+	@media (min-width: 48rem) {
+		.tempo-prose :where(blockquote) {
+			margin-inline: 40px;
 		}
 	}
 

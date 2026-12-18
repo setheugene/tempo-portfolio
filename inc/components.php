@@ -118,18 +118,23 @@ add_action(
 );
 
 /**
- * Render every row of the page's components field in order.
+ * Render every row of a components field in order.
  *
- * @param string $field_name Flexible-content field name.
+ * @param string    $field_name Flexible-content field name.
+ * @param int|false $post_id    Post to read the field from. False (the
+ *                              default) means the current post; pass an
+ *                              ID where the global post isn't the page
+ *                              that owns the field (e.g. the blog
+ *                              archive, which reads the Posts page's).
  */
-function tempo_render_components( string $field_name = TEMPO_COMPONENTS_FIELD_NAME ): void {
-	if ( ! have_rows( $field_name ) ) {
+function tempo_render_components( string $field_name = TEMPO_COMPONENTS_FIELD_NAME, int|false $post_id = false ): void {
+	if ( ! have_rows( $field_name, $post_id ) ) {
 		return;
 	}
 
 	$components = tempo_get_registered_components();
 
-	while ( have_rows( $field_name ) ) {
+	while ( have_rows( $field_name, $post_id ) ) {
 		the_row();
 		$layout = get_row_layout();
 
@@ -143,30 +148,31 @@ function tempo_render_components( string $field_name = TEMPO_COMPONENTS_FIELD_NA
 
 /**
  * Enqueue CSS/JS only for the components actually used on the
- * current singular page — never a bundle for every component the
- * theme knows about.
+ * current view — never a bundle for every component the theme knows
+ * about. Covers singular pages, plus the blog archive, which renders
+ * the Posts page's Page Components field and its Blog Hero (a Simple
+ * Hero, see inc/blog.php).
  */
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		if ( ! is_singular( 'page' ) ) {
-			return;
-		}
+		$blog_page_id = tempo_get_blog_page_id();
+		$post_id      = is_singular( 'page' ) ? get_queried_object_id() : $blog_page_id;
 
-		$post_id = get_queried_object_id();
 		if ( ! $post_id ) {
 			return;
 		}
 
 		// Raw (unformatted) field value — cheaper than get_field()'s
 		// default formatting and safe to call outside the main loop.
-		$rows = get_field( TEMPO_COMPONENTS_FIELD_NAME, $post_id, false );
+		$rows       = get_field( TEMPO_COMPONENTS_FIELD_NAME, $post_id, false );
+		$used_slugs = is_array( $rows ) ? wp_list_pluck( $rows, 'acf_fc_layout' ) : array();
 
-		if ( empty( $rows ) || ! is_array( $rows ) ) {
-			return;
+		if ( $blog_page_id && tempo_blog_hero_has_content( $blog_page_id ) ) {
+			$used_slugs[] = 'simple-hero';
 		}
 
-		$used_slugs = array_unique( wp_list_pluck( $rows, 'acf_fc_layout' ) );
+		$used_slugs = array_unique( $used_slugs );
 		$registered = tempo_get_registered_components();
 
 		foreach ( $used_slugs as $slug ) {

@@ -1,0 +1,12 @@
+/**
+ * Simple Hero — WYSIWYG heading colors.
+ *
+ * Figma colors both the eyebrow (Heading One, so an h1) and the
+ * headline with text/heading, a scoped -fill role, so it follows the
+ * Style picker (and the forced dark scope over a background image).
+ * :where() keeps specificity at zero, so an editor's Formats -> Color
+ * span still wins.
+ */
+.tempo-simple-hero .tempo-prose :where(h1, h2, h3, h4, h5, h6) {
+	color: var(--color-heading-fill);
+}

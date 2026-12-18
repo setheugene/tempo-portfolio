@@ -39,7 +39,7 @@ if ( ! $content && ! $has_image ) {
 	return;
 }
 ?>
-<section class="tempo-cta-banner theme-spacing relative isolate flex min-h-[calc(100vh-var(--nav-height))] max-h-[960px]" data-component="cta-banner">
+<section class="tempo-cta-banner relative isolate flex min-h-[calc(100vh-var(--nav-height))] max-h-[960px]" data-component="cta-banner">
 	<?php
 	tempo_render_image_crop(
 		'background_image',
