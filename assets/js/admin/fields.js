@@ -6,7 +6,10 @@
  * sibling scope picker (tempo_style_field(), inc/fields.php) in the
  * same flexible-content row: "Style" by default, or the picker named by
  * a tempo-scope-from-<name> wrapper class on the WYSIWYG — so editors see the same colors they'll
- * get on the front end while they're still typing.
+ * get on the front end while they're still typing. A WYSIWYG whose
+ * text always lands on one scope (a component with no picker, e.g.
+ * Timeline) gets a fixed tempo-scope-fixed-<light|dark|accent> class
+ * instead, applied once and never synced.
  *
  * Runs in the parent wp-admin document (not inside the iframe, unlike
  * tinymce-formats.js's classic TinyMCE plugin), reaching into each
@@ -43,6 +46,16 @@ function tagStyleButtons( field ) {
  */
 const SCOPE_FROM_PREFIX = 'tempo-scope-from-';
 
+const FIXED_PREFIX = 'tempo-scope-fixed-';
+
+function fixedScope( wysiwygField ) {
+	const match = Array.from( wysiwygField.$el[ 0 ].classList ).find( ( name ) =>
+		name.startsWith( FIXED_PREFIX )
+	);
+	const value = match ? match.slice( FIXED_PREFIX.length ) : '';
+	return THEME_CLASSES.includes( 'theme-' + value ) ? value : '';
+}
+
 function scopeFieldName( wysiwygField ) {
 	const match = Array.from( wysiwygField.$el[ 0 ].classList ).find( ( name ) =>
 		name.startsWith( SCOPE_FROM_PREFIX )
@@ -73,7 +86,7 @@ function syncRow( $row ) {
 
 	acf.getFields( { type: 'wysiwyg', parent: $row } ).forEach( ( wysiwygField ) => {
 		const editor = tinymce.get( wysiwygField.get( 'id' ) );
-		if ( ! editor ) {
+		if ( ! editor || fixedScope( wysiwygField ) ) {
 			return;
 		}
 
@@ -90,6 +103,11 @@ function syncRow( $row ) {
 // e.g. ACF's lazy/delayed editor init).
 acf.addAction( 'wysiwyg_tinymce_init', ( editor, id, settings, field ) => {
 	editor.getBody().classList.add( 'tempo-prose' );
+	const fixed = fixedScope( field );
+	if ( fixed ) {
+		setThemeClass( editor, fixed );
+		return;
+	}
 	syncRow( rowOf( field ) );
 } );
 

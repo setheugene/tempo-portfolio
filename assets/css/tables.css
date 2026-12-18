@@ -1,0 +1,101 @@
+/**
+ * Tables in editor-authored HTML (.tempo-prose: ACF WYSIWYGs, post
+ * content, and the TinyMCE iframe). Square corners, a dark header row
+ * and a light body, whatever scope the surrounding section uses.
+ *
+ * The colors come from the real scopes, not from hand-picked values:
+ * theme-light.css lists `.tempo-prose table` in its selector, and
+ * theme-dark.css lists the header row (<thead>, or a first row of <th>
+ * cells when there's no <thead>). So the rules below only read the
+ * -fill tokens, and each cell resolves them against its own scope.
+ *
+ * Unlayered on purpose: core's block-library CSS (the block editor's
+ * table block: `.wp-block-table td`, `.wp-block-table thead`, ...) is
+ * unlayered too, and an unlayered rule always beats a layered one, so
+ * these couldn't override it from @layer components. Selectors are one
+ * element deeper than core's so they win on specificity, not on load
+ * order. Nothing hand-places utility classes inside prose, so losing
+ * the "utilities win" behavior here costs nothing.
+ */
+
+.tempo-prose table {
+	width: 100%;
+	border-collapse: collapse;
+	border-spacing: 0;
+	border: 0;
+	border-radius: 0;
+}
+
+.tempo-prose table :is(thead, tbody, tfoot, tr) {
+	border: 0;
+	border-radius: 0;
+}
+
+/* Backgrounds go on the cells, not the table: below md the table becomes
+   a scroll box (see below) that can be wider than its columns. */
+.tempo-prose table :is(th, td) {
+	padding: 12px 16px;
+	border: 1px solid color-mix(in oklab, var(--color-border-fill) 20%, transparent);
+	border-radius: 0;
+	background-color: var(--color-background-fill);
+	color: var(--color-foreground-fill);
+	text-align: left;
+	vertical-align: top;
+}
+
+.tempo-prose table thead :is(th, td),
+.tempo-prose table tbody th {
+	font-family: var(--font-heading);
+	font-weight: 600;
+}
+
+/* Header row cells, plus a first row of <th> in a table with no <thead>.
+   Both resolve to the dark scope (theme-dark.css). */
+.tempo-prose table thead :is(th, td),
+.tempo-prose table:not(:has(thead)) > tbody > tr:first-child > th {
+	color: var(--color-heading-fill);
+	vertical-align: bottom;
+}
+
+/* The block editor's table wrapper and its caption. */
+.tempo-prose .wp-block-table {
+	border-radius: 0;
+}
+
+.tempo-prose .wp-block-table figcaption {
+	margin-top: 12px;
+}
+
+/*
+ * Mobile: scroll sideways instead of squeezing columns until every cell
+ * is one word wide. A min-width per cell is what makes the table wider
+ * than the screen in the first place; auto layout overrides the block
+ * editor's "Fixed width table cells" option, which would otherwise split
+ * the width evenly and ignore it.
+ *
+ * Block-editor tables already sit in a <figure class="wp-block-table">,
+ * which becomes the scroll box. A bare table (a WYSIWYG) has no wrapper,
+ * so it becomes a block box itself and its rows scroll inside it.
+ */
+@media (max-width: 47.999rem) {
+	.tempo-prose table,
+	.tempo-prose table.has-fixed-layout {
+		table-layout: auto;
+	}
+
+	.tempo-prose table :is(th, td) {
+		min-width: 10rem;
+	}
+
+	.tempo-prose .wp-block-table,
+	.tempo-prose table:not(.wp-block-table > table) {
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.tempo-prose table:not(.wp-block-table > table) {
+		display: block;
+		max-width: 100%;
+	}
+}

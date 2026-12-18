@@ -3,7 +3,9 @@
  *
  * Progressive enhancement only: without JS the pile just sits there.
  * The photo you pick up (or focus) comes to the top of the pile, and
- * it can't be dragged past the section's edges. It always passes under
+ * it can be dragged partly past the section's edges (the section clips
+ * it), but never so far that less than KEEP_VISIBLE of it is left to
+ * grab, so a photo can't be lost. It always passes under
  * the content card; that's the markup's stacking order (see
  * image-stack.php), not something this script does.
  *
@@ -16,6 +18,8 @@
 
 const KEY_STEP = 16;
 const KEY_STEP_LARGE = 64;
+// Share of a photo's width/height that must stay inside the section.
+const KEEP_VISIBLE = 0.3;
 
 function initImageStack(section) {
 	const stack = section.querySelector('[data-is-stack]');
@@ -32,8 +36,8 @@ function initImageStack(section) {
 		photo.style.zIndex = String(top);
 	};
 
-	// Apply an offset, then pull it back by however far the photo's
-	// (rotated) box now pokes outside the section.
+	// Apply an offset, then pull it back if less than KEEP_VISIBLE of
+	// the photo's (rotated) box is still inside the section.
 	const place = (photo, x, y) => {
 		const apply = () => {
 			photo.style.setProperty('--is-dx', `${x}px`);
@@ -43,10 +47,12 @@ function initImageStack(section) {
 
 		const box = photo.getBoundingClientRect();
 		const bounds = section.getBoundingClientRect();
-		if (box.left < bounds.left) x += bounds.left - box.left;
-		else if (box.right > bounds.right) x -= box.right - bounds.right;
-		if (box.top < bounds.top) y += bounds.top - box.top;
-		else if (box.bottom > bounds.bottom) y -= box.bottom - bounds.bottom;
+		const keepX = box.width * KEEP_VISIBLE;
+		const keepY = box.height * KEEP_VISIBLE;
+		if (box.right < bounds.left + keepX) x += bounds.left + keepX - box.right;
+		else if (box.left > bounds.right - keepX) x -= box.left - (bounds.right - keepX);
+		if (box.bottom < bounds.top + keepY) y += bounds.top + keepY - box.bottom;
+		else if (box.top > bounds.bottom - keepY) y -= box.top - (bounds.bottom - keepY);
 
 		apply();
 		offsets.set(photo, { x, y });
@@ -96,7 +102,7 @@ function initImageStack(section) {
 		});
 	});
 
-	// Keep moved photos inside the section when it changes size.
+	// Keep moved photos within reach when the section changes size.
 	new ResizeObserver(() => {
 		offsets.forEach(({ x, y }, photo) => {
 			if (x || y) place(photo, x, y);
@@ -104,6 +110,45 @@ function initImageStack(section) {
 	}).observe(section);
 
 	section.setAttribute('data-is-enhanced', '');
+	initDragLabel(section, stack);
+}
+
+// The "drag" cue: shown once the pile scrolls into view, dismissed for
+// good (until the next page load) the first time the visitor points at
+// the stack or tabs into it. pointerenter covers touch too, since a
+// touch fires it on press. A one-time reveal, not scroll-linked motion.
+function initDragLabel(section, stack) {
+	const label = section.querySelector('[data-is-drag-label]');
+	if (!label) return;
+
+	let observer = null;
+
+	const dismiss = () => {
+		stack.removeEventListener('pointerenter', dismiss);
+		stack.removeEventListener('focusin', dismiss);
+		if (observer) observer.disconnect();
+		if (label.getAttribute('data-is-drag-label') !== 'visible') {
+			label.remove();
+			return;
+		}
+		label.setAttribute('data-is-drag-label', 'gone');
+		label.addEventListener('transitionend', () => label.remove(), { once: true });
+		// Fallback in case the transition never runs (e.g. tab in background).
+		setTimeout(() => label.remove(), 600);
+	};
+
+	stack.addEventListener('pointerenter', dismiss);
+	stack.addEventListener('focusin', dismiss);
+
+	observer = new IntersectionObserver(
+		(entries) => {
+			if (!entries.some((entry) => entry.isIntersecting)) return;
+			observer.disconnect();
+			label.setAttribute('data-is-drag-label', 'visible');
+		},
+		{ threshold: 0.5 }
+	);
+	observer.observe(stack);
 }
 
 document.querySelectorAll('[data-component="image-stack"]').forEach(initImageStack);

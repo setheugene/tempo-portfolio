@@ -102,10 +102,6 @@ get_header();
 							<div class="tempo-prose tempo-post-content">
 								<?php echo $tempo_anchors['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- post content, filtered by the_content. ?>
 							</div>
-
-							<?php if ( comments_open() || get_comments_number() ) : ?>
-								<div class="mt-20"><?php comments_template(); ?></div>
-							<?php endif; ?>
 						</div>
 					</div>
 				<?php else : ?>
@@ -118,10 +114,6 @@ get_header();
 							<div class="tempo-prose tempo-post-content">
 								<?php echo $tempo_anchors['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- post content, filtered by the_content. ?>
 							</div>
-
-							<?php if ( comments_open() || get_comments_number() ) : ?>
-								<div class="mt-20"><?php comments_template(); ?></div>
-							<?php endif; ?>
 						</div>
 					</div>
 				<?php endif; ?>

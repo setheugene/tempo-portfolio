@@ -133,7 +133,8 @@ function tempo_get_nav_link_style_class( WP_Post $item ): string {
  * The site name as a folding text wordmark: every letter after each
  * word's first one (and the spaces between words) is its own
  * .tempo-wordmark-fold span, so assets/js/wordmark.js can collapse the
- * name down to its initials ("Seth Wills" -> "SW") after page load and
+ * name down to its initials ("Seth Wills" -> "SW") once the visitor
+ * scrolls a little way down the page (full name at the very top), and
  * assets/css/navigation.css can spring it back open on hover/focus.
  *
  * The visible letters are aria-hidden and a .sr-only copy carries the

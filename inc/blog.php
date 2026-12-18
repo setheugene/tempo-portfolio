@@ -207,7 +207,7 @@ add_action(
 						'key'           => 'field_tempo_post_show_jump_links',
 						'name'          => TEMPO_JUMP_LINKS_FIELD_NAME,
 						'label'         => __( 'Show jump links', 'tempo' ),
-						'instructions'  => __( 'Lists the post\'s H2 headings beside the content as "On this page" links. Off, the content is centered.', 'tempo' ),
+						'instructions'  => __( 'Lists the post\'s H2 headings beside the content as "On this page" links. Off, the content is centered. To shorten a link or leave a heading out, click in the heading and use the Jump link button in the toolbar.', 'tempo' ),
 						'type'          => 'true_false',
 						'ui'            => 1,
 						'default_value' => 1,
@@ -246,10 +246,86 @@ function tempo_post_shows_jump_links( int $post_id ): bool {
 }
 
 /**
+ * Per-heading jump link settings, in the Classic Editor's post content
+ * editor only: a "Jump link" toolbar button, enabled while the cursor
+ * is in an H2, sets two attributes on that <h2> in the saved HTML
+ * (assets/js/admin/tinymce-jump-link.js):
+ *   data-jump-label  short link text (absent = the heading text)
+ *   data-jump-hide   present = leave the heading out of the list
+ * Never rename them on a site with posts: they're saved in content.
+ * Both survive kses for every role (core allows data-* attributes).
+ *
+ * Loaded from source, unbuilt, like tinymce-formats.js (inc/editor.php),
+ * so assets/ must keep shipping (see the deploy workflow's excludes).
+ */
+function tempo_is_post_edit_screen(): bool {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+	return $screen && 'post' === $screen->base && 'post' === $screen->post_type;
+}
+
+add_filter(
+	'mce_external_plugins',
+	function ( array $plugins ): array {
+		if ( tempo_is_post_edit_screen() ) {
+			$plugins['tempo_jump_link'] = get_theme_file_uri( 'assets/js/admin/tinymce-jump-link.js' );
+		}
+
+		return $plugins;
+	}
+);
+
+/**
+ * The button goes at the end of the post content editor's first
+ * toolbar row, the row with the Paragraph/Heading dropdown. 'content' is the Classic Editor's post content editor id; ACF
+ * WYSIWYGs use 'acf_content', so they never get it.
+ */
+add_filter(
+	'mce_buttons',
+	function ( array $buttons, string $editor_id ): array {
+		if ( 'content' === $editor_id && tempo_is_post_edit_screen() ) {
+			$buttons[] = 'tempo_jump_link';
+		}
+
+		return $buttons;
+	},
+	10,
+	2
+);
+
+/**
+ * Make the post content editor look like the post page: the same
+ * classes single.php puts around the content, on the TinyMCE iframe's
+ * <body>. inc/editor.php already loads app.css + admin-fields.css into
+ * every TinyMCE iframe; these classes switch on Inter body text and
+ * prose styles (body.tempo-prose, admin-fields.css), the post heading
+ * sizes (single.css's .tempo-post-content), and the accent section's
+ * colors (.theme-accent), the same as the post body on the front end.
+ * If single.php's body section changes scope, change it here too.
+ */
+add_filter(
+	'tiny_mce_before_init',
+	function ( array $settings, string $editor_id ): array {
+		if ( 'content' === $editor_id && tempo_is_post_edit_screen() ) {
+			$settings['body_class'] = trim( ( $settings['body_class'] ?? '' ) . ' tempo-prose tempo-post-content theme-accent' );
+		}
+
+		return $settings;
+	},
+	10,
+	2
+);
+
+/**
  * Give every H2 in rendered post content an id, and list them for the
  * jump links. An id the editor already set (the block editor's
  * Advanced -> HTML anchor) is kept; otherwise one is made from the
  * heading text, suffixed -2, -3, ... when two headings share a slug.
+ *
+ * A heading's link text is its Jump link label if set, otherwise the
+ * heading text; a heading set to hidden still gets an id (deep links
+ * keep working) but isn't listed. The data attributes carrying those
+ * settings are removed from the output.
  *
  * Only H2s: they're the post's sections. H3 and below would turn the
  * list into a nested outline the sidebar has no design for.
@@ -265,10 +341,17 @@ function tempo_add_heading_anchors( string $html ): array {
 		'#<h2(\s[^>]*)?>(.*?)</h2>#is',
 		function ( array $found ) use ( &$headings, &$used ): string {
 			$attrs = $found[1] ?? '';
-			$text  = trim( html_entity_decode( wp_strip_all_tags( $found[2] ), ENT_QUOTES, 'UTF-8' ) );
+			$text  = trim( html_entity_decode( wp_strip_all_tags( $found[2] ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+
+			// Jump link settings (the editor's Jump link button, above).
+			$hide  = (bool) preg_match( '#\sdata-jump-hide(?:=(["\'])[^"\']*\1)?#i', $attrs );
+			$label = preg_match( '#\sdata-jump-label=(["\'])(.*?)\1#i', $attrs, $label_match )
+				? trim( html_entity_decode( $label_match[2], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) )
+				: '';
+			$attrs = preg_replace( '#\sdata-jump-(?:hide|label)(?:=(["\'])[^"\']*\1)?#i', '', $attrs );
 
 			if ( '' === $text ) {
-				return $found[0];
+				return '<h2' . $attrs . '>' . $found[2] . '</h2>';
 			}
 
 			if ( preg_match( '#\sid\s*=\s*(["\'])(.*?)\1#i', $attrs, $id_match ) && '' !== $id_match[2] ) {
@@ -288,10 +371,13 @@ function tempo_add_heading_anchors( string $html ): array {
 			}
 
 			$used[ $id ] = true;
-			$headings[]  = array(
-				'id'   => $id,
-				'text' => $text,
-			);
+
+			if ( ! $hide ) {
+				$headings[] = array(
+					'id'   => $id,
+					'text' => '' !== $label ? $label : $text,
+				);
+			}
 
 			return '<h2' . $attrs . '>' . $found[2] . '</h2>';
 		},

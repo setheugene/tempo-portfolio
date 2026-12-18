@@ -85,3 +85,15 @@ body.tempo-prose {
 	font-size: var(--text-paragraph);
 	line-height: var(--text-paragraph--line-height);
 }
+
+/*
+ * The post content editor (Classic Editor, body classes from
+ * inc/blog.php) auto-grows with its content, and core's wp-content.css
+ * forces `body.wp-autoresize { padding: 1px 0 !important }` for it,
+ * which would put the text flush against the edges. !important is the
+ * only way past that; the autoresize script reads the body's real
+ * padding when it measures, so the extra height is accounted for.
+ */
+body.tempo-post-content.wp-autoresize {
+	padding: 32px 40px !important;
+}

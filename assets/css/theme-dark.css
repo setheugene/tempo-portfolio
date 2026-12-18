@@ -11,9 +11,17 @@
  * text), secondary-button-static. Figma's hyperlink-hover was an
  * unfilled placeholder (#fff, same as static), so hover uses accent-1
  * to give visible feedback against the dark-1 background.
+ *
+ * The table selectors give an editor-authored table's header row (its
+ * <thead>, or a first row of <th> cells when there's no <thead>) this
+ * scope; see assets/css/tables.css. The fallback sits in :where() so a
+ * browser that rejected :has() would drop only that part, not the
+ * whole .theme-dark rule.
  */
 
-.theme-dark {
+.theme-dark,
+.tempo-prose table thead,
+:where(.tempo-prose table:not(:has(thead)) > tbody > tr:first-child:has(> th)) {
 	--color-primary-fill: var(--hex-codes-white);
 	--color-primary-foreground-fill: var(--hex-codes-dark-1);
 	--color-secondary-fill: var(--hex-codes-white);

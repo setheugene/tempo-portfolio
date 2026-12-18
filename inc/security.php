@@ -111,21 +111,6 @@ function tempo_remove_users_sitemap( $provider, string $name ) {
 add_filter( 'wp_sitemaps_add_provider', 'tempo_remove_users_sitemap', 10, 2 );
 
 /**
- * Remove the comment-author-<login> class from registered users' comments.
- *
- * @param string[] $classes Comment classes.
- */
-function tempo_strip_comment_author_class( array $classes ): array {
-	return array_values(
-		array_filter(
-			$classes,
-			static fn( string $class_name ): bool => ! str_starts_with( $class_name, 'comment-author-' )
-		)
-	);
-}
-add_filter( 'comment_class', 'tempo_strip_comment_author_class' );
-
-/**
  * Use one login error for a wrong username and a wrong password.
  *
  * WordPress's default messages say which was wrong, which confirms that

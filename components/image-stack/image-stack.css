@@ -32,3 +32,51 @@
 	outline: 2px solid var(--color-foreground-fill);
 	outline-offset: 4px;
 }
+
+/*
+ * "Drag" cue (image-stack.php). Only exists once image-stack.js has
+ * enhanced the stack, since there's nothing to drag without JS. JS sets
+ * data-is-drag-label="visible" when the pile scrolls into view and
+ * "gone" on the visitor's first hover/focus of the stack, then removes
+ * the element after the fade-out.
+ */
+.tempo-image-stack-drag {
+	display: none;
+}
+
+[data-is-enhanced] .tempo-image-stack-drag {
+	display: flex; /* also drops the whitespace between the letter spans */
+	opacity: 0;
+	transition: opacity 300ms ease-out;
+}
+
+[data-is-enhanced] .tempo-image-stack-drag[data-is-drag-label="visible"] {
+	opacity: 1;
+}
+
+.tempo-image-stack-drag span {
+	display: inline-block;
+	transform-origin: 50% 70%;
+}
+
+/* Ripple: each letter grows then shrinks, one after another, then a
+   pause before the next wave. Every letter shares the same duration,
+   so the stagger from --i stays locked across repeats. */
+@media (prefers-reduced-motion: no-preference) {
+	.tempo-image-stack-drag[data-is-drag-label="visible"] span {
+		animation: tempo-image-stack-ripple 2.8s ease-in-out infinite;
+		animation-delay: calc(var(--i, 0) * 160ms);
+	}
+}
+
+@keyframes tempo-image-stack-ripple {
+	0%,
+	25%,
+	100% {
+		transform: scale(1);
+	}
+
+	12.5% {
+		transform: scale(1.4);
+	}
+}

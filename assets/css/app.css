@@ -14,6 +14,7 @@
 @import './navigation.css';
 @import './footer.css';
 @import './single.css';
+@import './tables.css';
 
 @layer base {
 	body {

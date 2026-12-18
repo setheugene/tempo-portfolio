@@ -1,0 +1,238 @@
+/**
+ * Scoped CSS for the Timeline component.
+ *
+ * Only what utilities can't express: the topo-lines mask, the dot bar
+ * (track, scroll-driven fill, dots), the pinned full-screen layout
+ * timeline.js switches on with .is-pinned, and WYSIWYG list/heading
+ * styling.
+ */
+
+/*
+ * Topographic lines over the dark section, same artwork and treatment
+ * as Scrolling Cards: a mask over primary-fill at 20%, which is white
+ * in the dark scope.
+ */
+.tempo-timeline-topo {
+	background-color: color-mix(in srgb, var(--color-primary-fill) 20%, transparent);
+	mask: url('../../assets/img/topo-tall.svg') center / 100% 100% no-repeat;
+}
+
+/* Figma sets the intro heading in text/heading (white on dark). */
+.tempo-timeline-intro :where(h1, h2, h3, h4, h5, h6) {
+	color: var(--color-heading-fill);
+}
+
+/*
+ * Dot bar. The card is always .theme-light, so these resolve in that
+ * scope. Figma: reached dots + fill are dark-1 (primary-fill); the
+ * track is light-2 and unreached dots light-1. The light scope has no
+ * role for either, so they're mixed from existing roles instead of
+ * naming a primitive: charcoal (border-fill) at 25% on white ≈ #CAC9C8,
+ * dark-1 (primary-fill) at 8% on white ≈ #ECF1F5.
+ *
+ * --tl-progress (0–1) is written by timeline.js as the page scrolls.
+ * The track and fill run between the first and last dot's centers.
+ * Declared on the card, not the section: a custom property resolves its
+ * var()s where it's declared, and only the card is .theme-light.
+ */
+.tempo-timeline-card {
+	--tl-dot: 15px;
+	--tl-line: 2px;
+	--tl-track: color-mix(in srgb, var(--color-border-fill) 25%, var(--color-background-fill));
+	--tl-dot-idle: color-mix(in srgb, var(--color-primary-fill) 8%, var(--color-background-fill));
+	--tl-reached: var(--color-primary-fill);
+}
+
+.tempo-timeline-bar {
+	position: relative;
+	display: none;
+	justify-content: space-between;
+	padding: 0;
+	list-style: none;
+}
+
+.tempo-timeline-bar::before,
+.tempo-timeline-bar::after {
+	content: '';
+	position: absolute;
+	inset-inline: calc(var(--tl-dot) / 2);
+	top: calc((var(--tl-dot) - var(--tl-line)) / 2);
+	height: var(--tl-line);
+	background-color: var(--tl-track);
+}
+
+.tempo-timeline-bar::after {
+	background-color: var(--tl-reached);
+	transform: scaleX(var(--tl-progress, 0));
+	transform-origin: left center;
+}
+
+.tempo-timeline-dot-item {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	margin: 0;
+}
+
+.tempo-timeline-dot {
+	position: relative;
+	width: var(--tl-dot);
+	height: var(--tl-dot);
+	padding: 0;
+	border: 0;
+	border-radius: 9999px;
+	background-color: var(--tl-dot-idle);
+	cursor: pointer;
+	transition: background-color 200ms ease-out;
+}
+
+/* A bigger hit area than the 15px dot, without changing its look. */
+.tempo-timeline-dot::before {
+	content: '';
+	position: absolute;
+	inset: -10px;
+}
+
+.tempo-timeline-dot[data-reached] {
+	background-color: var(--tl-reached);
+}
+
+.tempo-timeline-dot:hover {
+	background-color: color-mix(in srgb, var(--tl-reached) 50%, var(--color-background-fill));
+}
+
+.tempo-timeline-dot[data-reached]:hover {
+	background-color: var(--tl-reached);
+}
+
+.tempo-timeline-dot:focus-visible {
+	outline: 2px solid var(--tl-reached);
+	outline-offset: 3px;
+}
+
+/*
+ * Stacked (no JS, below md, or a card too tall for the viewport): every
+ * entry in a column, separated by a rule.
+ */
+.tempo-timeline-slide + .tempo-timeline-slide {
+	margin-top: calc(var(--spacing) * 10);
+	padding-top: calc(var(--spacing) * 10);
+	border-top: 1px solid var(--tl-track);
+}
+
+/*
+ * Pinned (timeline.js, from md/768px): the whole stage (topo lines, intro,
+ * card) sticks right below the fixed nav at full screen height, with
+ * 80px above and below its content, while a spacer after it scrolls
+ * past; only the line and the entry change. The card takes whatever
+ * height the intro leaves. All entries share one grid cell, so the
+ * card never jumps between slides; timeline.js only pins if the
+ * longest one fits.
+ *
+ * The section's own .theme-spacing padding goes to zero (the stage
+ * carries the 80px instead). spacing.css is in @layer components, so
+ * this unlayered rule wins without a specificity fight. Logged-in
+ * users: the admin bar pushes the nav down by 32px, or 46px below
+ * WordPress's own 782px breakpoint (the 768–781px sliver of md).
+ */
+.tempo-timeline.is-pinned {
+	padding-block: 0;
+}
+
+.tempo-timeline.is-pinned .tempo-timeline-stage {
+	position: sticky;
+	top: var(--nav-height);
+	height: calc(100vh - var(--nav-height));
+	padding-block: calc(var(--spacing) * 20);
+	/* One row as tall as the stage's content box, so the inner column
+	   (a grid item) can be held to it and the card can shrink. */
+	grid-template-rows: minmax(0, 1fr);
+}
+
+body.admin-bar .tempo-timeline.is-pinned .tempo-timeline-stage {
+	top: calc(var(--nav-height) + 32px);
+	height: calc(100vh - var(--nav-height) - 32px);
+}
+
+@media (width < 782px) {
+	body.admin-bar .tempo-timeline.is-pinned .tempo-timeline-stage {
+		top: calc(var(--nav-height) + 46px);
+		height: calc(100vh - var(--nav-height) - 46px);
+	}
+}
+
+.tempo-timeline.is-pinned .tempo-timeline-inner {
+	min-height: 0;
+}
+
+.tempo-timeline.is-pinned .tempo-timeline-card {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+	/* Entries slide out past the card's edges and vanish there. clip
+	   (not hidden) only on x, so y stays visible and the card doesn't
+	   become a scroll container. */
+	overflow-x: clip;
+}
+
+.tempo-timeline.is-pinned .tempo-timeline-bar {
+	display: flex;
+	flex-shrink: 0;
+}
+
+.tempo-timeline.is-pinned .tempo-timeline-slides {
+	display: grid;
+	flex: 1;
+	align-content: start;
+	min-height: 0;
+}
+
+/*
+ * Swoosh between entries: the current one sits in place, earlier ones
+ * wait off the card's left edge ([data-before], set by timeline.js) and
+ * later ones off its right, so moving forward slides the old entry out
+ * left and the new one in from the right; scrolling back reverses it.
+ * The offset is the entry's own width plus the card's 40px padding, so
+ * nothing peeks into the padding. visibility transitions with the
+ * movement, so an entry stays visible while it slides out, and
+ * entries skipped by a dot click (hidden at both ends) never show.
+ * Transitions only run once timeline.js marks the pin as settled
+ * ([data-tl-animate]), so pinning doesn't swoosh everything into place.
+ */
+.tempo-timeline.is-pinned .tempo-timeline-slide {
+	--tl-swoosh: 450ms cubic-bezier(0.7, 0, 0.2, 1);
+
+	grid-area: 1 / 1;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.tempo-timeline.is-pinned[data-tl-animate] .tempo-timeline-slide {
+	transition: transform var(--tl-swoosh), visibility var(--tl-swoosh);
+}
+
+.tempo-timeline.is-pinned .tempo-timeline-slide:not([data-active]) {
+	visibility: hidden;
+	transform: translateX(calc(100% + var(--spacing) * 10));
+}
+
+.tempo-timeline.is-pinned .tempo-timeline-slide[data-before] {
+	transform: translateX(calc(-100% - var(--spacing) * 10));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tempo-timeline-dot,
+	.tempo-timeline.is-pinned[data-tl-animate] .tempo-timeline-slide {
+		transition: none;
+	}
+}
+
+/*
+ * Figma spaces list items a full blank line apart (20px), not the
+ * default tight .tempo-prose list rhythm (same as Scrolling Cards).
+ */
+.tempo-timeline-slide .tempo-prose :where(ul, ol) > :not(:last-child) {
+	margin-block-end: calc(var(--spacing) * 5);
+}

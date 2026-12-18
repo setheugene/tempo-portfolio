@@ -15,10 +15,15 @@
  * background-fill-hover (-> muted). Figma's hyperlink-* values were
  * unfilled placeholders (#fff on a #fff background), so hyperlinks use
  * text-keyphrase / primary-button-fill-hover instead.
+ *
+ * `.tempo-prose table` is listed so editor-authored tables always get
+ * a light body, whatever section they sit in (their header row is
+ * dark — see theme-dark.css and assets/css/tables.css).
  */
 
 :root,
-.theme-light {
+.theme-light,
+.tempo-prose table {
 	--color-primary-fill: var(--hex-codes-dark-1);
 	--color-primary-foreground-fill: var(--hex-codes-white);
 	--color-secondary-fill: var(--hex-codes-charcoal);

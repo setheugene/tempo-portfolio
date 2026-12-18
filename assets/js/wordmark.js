@@ -6,20 +6,27 @@
  *    natural width and store it as --w in em, so the CSS (navigation.css)
  *    can animate it to 0 and back. Using em keeps it right as the
  *    clamp()-based heading size changes across breakpoints.
- * 2. Shortly after the page has loaded, add .is-collapsed so the name
- *    folds down to its initials. Hover/focus re-expanding is pure CSS.
+ * 2. At the top of the page the full name shows. Once the visitor has
+ *    scrolled past COLLAPSE_OFFSET, .is-collapsed folds it down to its
+ *    initials; scrolling back to the top opens it again. Hover/focus
+ *    re-expanding is pure CSS.
+ *
+ * This is a two-state threshold toggle, not scroll-linked motion: the
+ * scroll position only decides which of two states applies, and the
+ * fold itself is a normal CSS transition between them.
  *
  * Measuring happens on an off-screen clone, because the mobile panel's
  * copy of the wordmark is display: none at load and would measure 0.
  */
 
-const COLLAPSE_DELAY = 900; // ms after window load, so the full name is seen first.
+const COLLAPSE_OFFSET = 40; // px scrolled before the name folds to initials.
 
 const wordmarks = document.querySelectorAll('[data-wordmark]');
 
 function measure(wordmark) {
 	const clone = wordmark.cloneNode(true);
 	clone.removeAttribute('data-wordmark');
+	clone.classList.remove('is-collapsed');
 	Object.assign(clone.style, {
 		position: 'absolute',
 		top: '0',
@@ -42,23 +49,44 @@ function measure(wordmark) {
 	wordmark.querySelectorAll('.tempo-wordmark-fold').forEach((fold, index) => {
 		fold.style.setProperty('--w', `${widths[index].toFixed(4)}em`);
 	});
-	wordmark.classList.add('is-ready');
+}
+
+const isScrolled = () => window.scrollY > COLLAPSE_OFFSET;
+
+function sync() {
+	const collapsed = isScrolled();
+	wordmarks.forEach((wordmark) => wordmark.classList.toggle('is-collapsed', collapsed));
 }
 
 if (wordmarks.length) {
 	const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-	const pageLoaded = new Promise((resolve) => {
-		if (document.readyState === 'complete') resolve();
-		else window.addEventListener('load', resolve, { once: true });
-	});
 
 	fontsReady.then(() => {
 		wordmarks.forEach(measure);
 
-		pageLoaded.then(() => {
-			window.setTimeout(() => {
-				wordmarks.forEach((wordmark) => wordmark.classList.add('is-collapsed'));
-			}, COLLAPSE_DELAY);
+		// A reload partway down the page starts already collapsed, with no
+		// fold animation: set the state before .is-ready turns the
+		// transition on, and flush styles in between so the two class
+		// changes can't land in the same style recalc.
+		sync();
+		wordmarks.forEach((wordmark) => {
+			const fold = wordmark.querySelector('.tempo-wordmark-fold');
+			if (fold) getComputedStyle(fold).getPropertyValue('--tempo-wordmark-fold');
+			wordmark.classList.add('is-ready');
 		});
+
+		let ticking = false;
+		window.addEventListener(
+			'scroll',
+			() => {
+				if (ticking) return;
+				ticking = true;
+				window.requestAnimationFrame(() => {
+					sync();
+					ticking = false;
+				});
+			},
+			{ passive: true }
+		);
 	});
 }

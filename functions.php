@@ -31,6 +31,7 @@ foreach (
 		'inc/template-tags.php',
 		'inc/template-functions.php',
 		'inc/cleanup.php',
+		'inc/comments.php',
 		'inc/security.php',
 	) as $tempo_file
 ) {
