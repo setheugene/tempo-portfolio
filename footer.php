@@ -1,6 +1,6 @@
 <?php
 /**
- * Site footer (Figma node 2160:1786). Always the dark scope: it has no
+ * Site footer (Figma node 2247:1788). Always the dark scope: it has no
  * Style picker, unlike page components. Content comes from Theme
  * Options > Footer (logo, tagline, call to action, copyright) and
  * Information (social links); the two link columns are the Footer
@@ -26,14 +26,42 @@ $footer_menus = array(
 	'footer_1' => __( 'Footer Menu 1', 'tempo' ),
 	'footer_2' => __( 'Footer Menu 2', 'tempo' ),
 );
+
+$active_footer_menus = array_filter(
+	$footer_menus,
+	static fn( $location ) => has_nav_menu( $location ),
+	ARRAY_FILTER_USE_KEY
+);
 ?>
 <footer class="site-footer theme-dark relative overflow-clip bg-background-fill text-foreground-fill">
 	<div class="tempo-footer-topo pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
 	<div class="tempo-container relative pt-16 pb-3 lg:pt-10">
-		<div class="grid grid-cols-1 gap-8 text-center sm:grid-cols-2 lg:grid-cols-[3fr_2fr_2fr_2fr] lg:text-left">
+		<div class="grid grid-cols-1 items-center gap-12 text-center lg:grid-cols-3 lg:gap-8">
 
-			<div class="flex flex-col items-center gap-2 sm:col-span-2 lg:col-span-1">
+			<?php if ( $active_footer_menus ) : ?>
+				<div class="flex justify-between gap-16 lg:justify-start lg:gap-8 lg:text-left 2xl:gap-16">
+					<?php foreach ( $active_footer_menus as $location => $fallback_label ) : ?>
+						<?php $menu_name = tempo_get_footer_menu_heading( $location, $fallback_label ); ?>
+						<nav aria-label="<?php echo esc_attr( $menu_name ); ?>">
+							<h2 class="mb-3 font-sans text-paragraph-lg font-bold text-heading-fill"><?php echo esc_html( $menu_name ); ?></h2>
+							<?php
+							wp_nav_menu(
+								array(
+									'theme_location' => $location,
+									'container'      => false,
+									'depth'          => 1,
+									'menu_class'     => 'flex flex-col items-center gap-3 lg:items-start [&_a]:duration-300',
+									'fallback_cb'    => false,
+								)
+							);
+							?>
+						</nav>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
+
+			<div class="-order-1 flex flex-col items-center gap-2 lg:order-none lg:col-start-2">
 				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="inline-block" rel="home">
 					<?php if ( $footer_logo_id ) : ?>
 						<?php
@@ -58,39 +86,15 @@ $footer_menus = array(
 				<?php endif; ?>
 			</div>
 
-			<?php foreach ( $footer_menus as $location => $fallback_label ) : ?>
-				<?php
-				if ( ! has_nav_menu( $location ) ) {
-					continue;
-				}
-
-				$menu_name = tempo_get_footer_menu_heading( $location, $fallback_label );
-				?>
-				<nav aria-label="<?php echo esc_attr( $menu_name ); ?>">
-					<h2 class="mb-3 font-sans text-paragraph-lg font-bold text-heading-fill"><?php echo esc_html( $menu_name ); ?></h2>
-					<?php
-					wp_nav_menu(
-						array(
-							'theme_location' => $location,
-							'container'      => false,
-							'depth'          => 1,
-							'menu_class'     => 'flex flex-col items-center gap-3 lg:items-start [&_a]:duration-300',
-							'fallback_cb'    => false,
-						)
-					);
-					?>
-				</nav>
-			<?php endforeach; ?>
-
 			<?php if ( $footer_cta_title || ( $footer_cta_url && $footer_cta_label ) ) : ?>
-				<div class="flex flex-col items-center gap-5 sm:col-span-2 lg:col-span-1 lg:items-start">
+				<div class="mx-auto flex w-full max-w-sm flex-col items-center gap-5 lg:col-start-3 lg:max-w-none">
 					<?php if ( $footer_cta_title ) : ?>
 						<h2 class="font-sans text-paragraph-lg font-bold text-heading-fill"><?php echo esc_html( $footer_cta_title ); ?></h2>
 					<?php endif; ?>
 					<?php if ( $footer_cta_url && $footer_cta_label ) : ?>
 						<a
 							href="<?php echo esc_url( $footer_cta_url ); ?>"
-							class="tempo-btn tempo-btn-primary"
+							class="tempo-btn tempo-btn-primary w-full"
 							<?php if ( '_blank' === $footer_cta_target ) : ?>
 								target="_blank" rel="noopener noreferrer"
 							<?php endif; ?>
@@ -106,7 +110,7 @@ $footer_menus = array(
 
 		</div>
 
-		<div class="mt-8 flex flex-col-reverse items-center justify-between gap-4 border-t border-border-fill pt-3 md:flex-row">
+		<div class="mt-8 flex flex-col-reverse items-center justify-between gap-4 border-t border-border-fill py-6 md:flex-row">
 			<p class="flex flex-col items-center gap-2 font-heading text-paragraph-sm md:flex-row md:gap-0">
 				<span>
 					<?php if ( $copyright_override ) : ?>

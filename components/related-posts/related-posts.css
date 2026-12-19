@@ -1,0 +1,14 @@
+/**
+ * Scoped CSS for the Related Posts component.
+ *
+ * Only what utilities can't express: hiding the row's scrollbar once
+ * the arrows take over (related-posts.js sets data-rp-enhanced). Without
+ * JS the native scrollbar stays as the visible affordance.
+ */
+.tempo-related-posts-track[data-rp-enhanced] {
+	scrollbar-width: none;
+}
+
+.tempo-related-posts-track[data-rp-enhanced]::-webkit-scrollbar {
+	display: none;
+}

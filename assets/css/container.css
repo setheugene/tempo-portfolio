@@ -15,6 +15,11 @@
  * readability; that's a separate concern from page structure and
  * intentionally isn't unified into this system.
  *
+ * The gutter tracks never shrink below --container-gutter-min (50px), so
+ * contained content always keeps at least that much space on each side.
+ * Where a breakpoint's --container-size plus both gutters is wider than
+ * the viewport, the center track gives way instead of the gutters.
+ *
  * The breakpoints below intentionally repeat the --breakpoint-* values
  * declared in the @theme block: CSS custom properties can't be
  * referenced inside @media conditions, so there's no way to derive one
@@ -31,7 +36,8 @@
 }
 
 :root {
-	--container-size: calc(100% - 64px);
+	--container-gutter-min: 50px;
+	--container-size: calc(100% - 2 * var(--container-gutter-min));
 }
 
 @media (min-width: 40rem) {
@@ -79,7 +85,10 @@
 @layer components {
 	.tempo-container {
 		display: grid;
-		grid-template-columns: 1fr minmax(0, var(--container-size)) 1fr;
+		grid-template-columns:
+			minmax(var(--container-gutter-min), 1fr)
+			minmax(0, var(--container-size))
+			minmax(var(--container-gutter-min), 1fr);
 	}
 
 	.tempo-container > * {

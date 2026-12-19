@@ -149,24 +149,24 @@ function tempo_render_components( string $field_name = TEMPO_COMPONENTS_FIELD_NA
 /**
  * Enqueue CSS/JS only for the components actually used on the
  * current view — never a bundle for every component the theme knows
- * about. Covers singular pages, plus the blog archive, which renders
- * the Posts page's Page Components field and its Blog Hero (a Simple
- * Hero, see inc/blog.php).
+ * about. Covers singular pages, the blog archive, which renders the
+ * Posts page's Page Components field and its Blog Hero (a Simple Hero,
+ * see inc/blog.php), and single posts, whose template always ends with
+ * a Related Posts row (single.php).
  */
 add_action(
 	'wp_enqueue_scripts',
 	function () {
 		$blog_page_id = tempo_get_blog_page_id();
 		$post_id      = is_singular( 'page' ) ? get_queried_object_id() : $blog_page_id;
+		$used_slugs   = is_singular( 'post' ) ? array( 'related-posts' ) : array();
 
-		if ( ! $post_id ) {
-			return;
+		if ( $post_id ) {
+			// Raw (unformatted) field value — cheaper than get_field()'s
+			// default formatting and safe to call outside the main loop.
+			$rows       = get_field( TEMPO_COMPONENTS_FIELD_NAME, $post_id, false );
+			$used_slugs = array_merge( $used_slugs, is_array( $rows ) ? wp_list_pluck( $rows, 'acf_fc_layout' ) : array() );
 		}
-
-		// Raw (unformatted) field value — cheaper than get_field()'s
-		// default formatting and safe to call outside the main loop.
-		$rows       = get_field( TEMPO_COMPONENTS_FIELD_NAME, $post_id, false );
-		$used_slugs = is_array( $rows ) ? wp_list_pluck( $rows, 'acf_fc_layout' ) : array();
 
 		if ( $blog_page_id && tempo_blog_hero_has_content( $blog_page_id ) ) {
 			$used_slugs[] = 'simple-hero';

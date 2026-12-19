@@ -2,8 +2,8 @@
 /**
  * Single post template (Figma node 2216:1814).
  *
- * Two sections, both direct children of <main> so spacing.css's
- * .theme-spacing rules apply as on any page:
+ * Three sections, all .theme-spacing, so spacing.css's rules apply as
+ * on any page:
  *
  *   1. Post header: category eyebrow, title, date. The featured image
  *      fills it under a fixed bg-black/50 overlay (never a token, see
@@ -14,8 +14,11 @@
  *      the content's H2s, sticky) and the content in the other 9. With
  *      jump links turned off (Post Options -> Show jump links) or no
  *      H2s to list, the same 9-column-wide content is centered and the
- *      back link sits above it. Below lg everything stacks. Comments,
- *      if any, follow the content in the same column.
+ *      back link sits above it. Below lg everything stacks.
+ *   3. Related Articles (light): the Related Posts component's row
+ *      (template-parts/related-posts.php), outside the <article>. Six
+ *      posts sharing a category with this one, topped up with the most
+ *      recent posts when there aren't six (inc/related-posts.php).
  *
  * Jump-link anchors and the toggle live in inc/blog.php; body styles
  * (post heading sizes, sticky offset, centered width) in
@@ -119,6 +122,20 @@ get_header();
 				<?php endif; ?>
 			</div>
 		</article>
+
+		<?php
+		// Light, against the accent body above. Posts sharing a category
+		// with this one, topped up with the most recent to make six.
+		get_template_part(
+			'template-parts/related-posts',
+			null,
+			array(
+				'post_ids' => tempo_get_related_post_ids( 'related', array( 'post_id' => get_the_ID() ) ),
+				'heading'  => __( 'Related Articles', 'tempo' ),
+				'style'    => 'light',
+			)
+		);
+		?>
 
 	<?php endwhile; ?>
 </main>

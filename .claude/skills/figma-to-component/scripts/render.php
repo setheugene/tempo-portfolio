@@ -19,6 +19,9 @@
  *                        omit), default "light" — lets you check the
  *                        .theme-spacing halving rules.
  *   "_options"           values for tempo_option().
+ *   "_posts"             posts for the WP_Query/loop stubs, an array of
+ *                        { "title", "image" (URL), "url" }. The query
+ *                        returns the first posts_per_page of them.
  * Image fields: give a URL string instead of an attachment ID; the
  * wp_get_attachment_image() stub renders it as a plain <img>.
  *
@@ -65,6 +68,11 @@ foreach ( array( 'assets/css/app.css', "components/{$tempo_slug}/{$tempo_slug}.c
 		$tempo_css[] = '/dist/' . $tempo_manifest[ $tempo_entry ]['file'];
 	}
 }
+
+// The component's own built JS (arrows, toggles), so behavior shows in
+// screenshots. animate.js is left out on purpose (see the <style> below).
+$tempo_js_entry = "components/{$tempo_slug}/{$tempo_slug}.js";
+$tempo_js       = isset( $tempo_manifest[ $tempo_js_entry ]['file'] ) ? '/dist/' . $tempo_manifest[ $tempo_js_entry ]['file'] : '';
 
 $GLOBALS['tempo_preview_fields'] = $tempo_fixture;
 
@@ -138,6 +146,9 @@ function wp_get_attachment_image( $image, $size = 'full', $icon = false, $attr =
 	}
 	return $html . '>';
 }
+function tempo_heading_tag( $value, $fallback = 'h2' ) {
+	return is_string( $value ) && preg_match( '/^h[1-6]$/', $value ) ? $value : $fallback;
+}
 function tempo_render_image_crop( $field, $size = 'full', $attr = array(), $cover = false ) {
 	$value = get_sub_field( $field );
 	$url   = is_array( $value ) ? ( $value['image'] ?? '' ) : $value;
@@ -146,6 +157,66 @@ function tempo_render_image_crop( $field, $size = 'full', $attr = array(), $cove
 	}
 	$attr['class'] = trim( ( $attr['class'] ?? '' ) . ( $cover ? ' absolute inset-0 h-full w-full object-cover' : '' ) );
 	echo wp_get_attachment_image( $url, $size, false, $attr ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- stub output, attributes escaped above.
+}
+
+// --- Post loop stubs (WP_Query, template parts, the_* tags) ----------
+
+$GLOBALS['tempo_preview_post'] = null;
+
+function absint( $value ) {
+	return abs( (int) $value );
+}
+function is_singular( $post_types = '' ) {
+	return false;
+}
+function get_queried_object_id() {
+	return 0;
+}
+function wp_parse_args( $args, $defaults = array() ) {
+	return array_merge( $defaults, (array) $args );
+}
+/** Minimal WP_Query: serves the fixture's "_posts". */
+class WP_Query {
+	private $posts;
+	private $index = 0;
+	public function __construct( $args = array() ) {
+		$posts       = $GLOBALS['tempo_preview_fields']['_posts'] ?? array();
+		$limit       = (int) ( $args['posts_per_page'] ?? 10 );
+		$this->posts = $limit > 0 ? array_slice( $posts, 0, $limit ) : $posts;
+	}
+	public function have_posts() {
+		return $this->index < count( $this->posts );
+	}
+	public function the_post() {
+		$GLOBALS['tempo_preview_post'] = $this->posts[ $this->index++ ];
+	}
+}
+/** Stand-in IDs, one per fixture post (count caps it); WP_Query serves the posts. */
+function tempo_get_related_post_ids( $source, $opts = array() ) {
+	$total = count( $GLOBALS['tempo_preview_fields']['_posts'] ?? array() );
+	$count = (int) ( $opts['count'] ?? 6 );
+	return $total ? range( 1, $count > 0 ? min( $count, $total ) : $total ) : array();
+}
+function wp_reset_postdata() {
+	$GLOBALS['tempo_preview_post'] = null;
+}
+function get_template_part( $slug, $name = null, $args = array() ) {
+	include $GLOBALS['tempo_root'] . "/{$slug}.php";
+}
+function post_class( $classes = '' ) {
+	echo 'class="' . esc_attr( 'post type-post ' . $classes ) . '"';
+}
+function has_post_thumbnail() {
+	return ! empty( $GLOBALS['tempo_preview_post']['image'] );
+}
+function the_post_thumbnail( $size = 'full', $attr = array() ) {
+	echo wp_get_attachment_image( $GLOBALS['tempo_preview_post']['image'] ?? '', $size, false, $attr ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- stub output, attributes escaped.
+}
+function the_permalink() {
+	echo esc_url( $GLOBALS['tempo_preview_post']['url'] ?? '#' );
+}
+function the_title() {
+	echo esc_html( $GLOBALS['tempo_preview_post']['title'] ?? '' );
 }
 
 // --- Page ------------------------------------------------------------
@@ -194,5 +265,8 @@ tempo_preview_neighbor( $tempo_below, 'Section below' );
 ?>
 <div style="height: 100vh"></div>
 </main>
+<?php if ( $tempo_js ) : ?>
+<script type="module" src="<?php echo esc_url( $tempo_js ); ?>"></script>
+<?php endif; ?>
 </body>
 </html>

@@ -17,7 +17,7 @@
  * (.tempo-link-arrow-trigger, buttons.css).
  *
  * Args:
- *   heading_level  'h2' | 'h3' | 'h4'. Default 'h3' (a card under a
+ *   heading_level  'h2' through 'h6'. Default 'h3' (a card under a
  *                  section heading); the archive grid has no heading of
  *                  its own, so it passes 'h2'.
  *   link_text      Label for the arrow link. Default "Learn More".
@@ -33,7 +33,7 @@ $tempo_card_args = wp_parse_args(
 	)
 );
 
-$tempo_card_heading = in_array( $tempo_card_args['heading_level'], array( 'h2', 'h3', 'h4' ), true )
+$tempo_card_heading = in_array( $tempo_card_args['heading_level'], array( 'h2', 'h3', 'h4', 'h5', 'h6' ), true )
 	? $tempo_card_args['heading_level']
 	: 'h3';
 ?>

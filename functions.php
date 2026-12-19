@@ -25,6 +25,7 @@ foreach (
 		'inc/navigation.php',
 		'inc/components.php',
 		'inc/blog.php',
+		'inc/related-posts.php',
 		'inc/media.php',
 		'inc/editor.php',
 		'inc/enqueue.php',

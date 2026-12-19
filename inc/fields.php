@@ -60,6 +60,49 @@ function tempo_style_field( string $slug, array $args = array() ): array {
 }
 
 /**
+ * The "Heading tag" field that goes right after every heading text
+ * field: picks the heading's level (h1-h6) for the page outline. The
+ * template keeps the heading's visual size whatever the tag (CLAUDE.md
+ * "Typography"), so changing it never changes the look.
+ *
+ * Read it back with tempo_heading_tag(), which validates the value.
+ *
+ * @param string $slug        The component's key-fragment slug (e.g. 'related_posts').
+ * @param string $recommended The recommended tag for this heading, e.g. 'h2'.
+ * @param string $name        Field name. Default 'heading_tag'; pass another
+ *                            (e.g. 'title_tag') if a component has two headings.
+ */
+function tempo_heading_tag_field( string $slug, string $recommended = 'h2', string $name = 'heading_tag' ): array {
+	return array(
+		'key'           => "field_tempo_{$slug}_{$name}",
+		'name'          => $name,
+		'label'         => __( 'Heading tag', 'tempo' ),
+		'instructions'  => __( 'Sets the heading level for page structure. The size stays the same.', 'tempo' ),
+		'type'          => 'button_group',
+		'choices'       => array(
+			'h1' => 'H1',
+			'h2' => 'H2',
+			'h3' => 'H3',
+			'h4' => 'H4',
+			'h5' => 'H5',
+			'h6' => 'H6',
+		),
+		'default_value' => $recommended,
+	);
+}
+
+/**
+ * A saved heading tag, or $fallback when it's empty or not h1-h6. Safe to
+ * echo as a tag name.
+ *
+ * @param mixed  $value    The field value (get_sub_field()).
+ * @param string $fallback Tag to use when $value isn't valid.
+ */
+function tempo_heading_tag( $value, string $fallback = 'h2' ): string {
+	return is_string( $value ) && preg_match( '/^h[1-6]$/', $value ) ? $value : $fallback;
+}
+
+/**
  * An ACF tab, for splitting a component's fields into Options /
  * Content / Media (or whatever split fits, e.g. Content / Cards). See
  * CLAUDE.md's "Field tabs" section. A tab stores no data, so adding,
