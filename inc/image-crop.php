@@ -200,7 +200,7 @@ function tempo_render_image_crop( string $field_name, string $image_size = 'temp
 /**
  * Load the admin-only JS/CSS that turns each tempo_image_crop_field()
  * group's image sub-field into a live drag-to-pan/scroll-to-zoom tool —
- * page-edit screens only, same gating as inc/fields.php's Style-field
+ * Page Components edit screens only, same gating as inc/fields.php's Style-field
  * assets.
  */
 add_action(
@@ -210,7 +210,7 @@ add_action(
 			return;
 		}
 
-		if ( 'page' !== get_current_screen()?->post_type ) {
+		if ( ! in_array( get_current_screen()?->post_type, tempo_get_component_post_types(), true ) ) {
 			return;
 		}
 

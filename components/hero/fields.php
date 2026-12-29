@@ -2,7 +2,11 @@
 /**
  * ACF flexible-content layout for the Hero component.
  *
- * Tabs: Options (Alignment), Content (copy + CTA), Media.
+ * Headline, copy and button(s) are one WYSIWYG. The text always sits on
+ * the dark photo overlay (or a dark fallback), so the editor previews in
+ * the dark scope.
+ *
+ * Tabs: Options (Alignment), Content, Media.
  */
 return array(
 	'key'        => 'layout_tempo_hero',
@@ -25,29 +29,12 @@ return array(
 		),
 		tempo_tab_field( 'hero', 'content', __( 'Content', 'tempo' ) ),
 		array(
-			'key'   => 'field_tempo_hero_headline',
-			'name'  => 'headline',
-			'label' => __( 'Headline', 'tempo' ),
-			'type'  => 'text',
-		),
-		array(
-			'key'   => 'field_tempo_hero_subheadline',
-			'name'  => 'subheadline',
-			'label' => __( 'Subheadline', 'tempo' ),
-			'type'  => 'textarea',
-			'rows'  => 2,
-		),
-		array(
-			'key'   => 'field_tempo_hero_cta_text',
-			'name'  => 'cta_text',
-			'label' => __( 'CTA Text', 'tempo' ),
-			'type'  => 'text',
-		),
-		array(
-			'key'   => 'field_tempo_hero_cta_url',
-			'name'  => 'cta_url',
-			'label' => __( 'CTA URL', 'tempo' ),
-			'type'  => 'url',
+			'key'          => 'field_tempo_hero_content',
+			'name'         => 'content',
+			'label'        => __( 'Content', 'tempo' ),
+			'type'         => 'wysiwyg',
+			'media_upload' => 0,
+			'wrapper'      => array( 'class' => 'tempo-scope-fixed-dark' ),
 		),
 		tempo_tab_field( 'hero', 'media', __( 'Media', 'tempo' ) ),
 		array(

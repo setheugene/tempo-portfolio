@@ -107,11 +107,11 @@
 	--text-heading-6--letter-spacing: 0;
 	--text-heading-6--font-weight: 600;
 	--text-paragraph: 1rem;
-	--text-paragraph--line-height: 1.1875;
+	--text-paragraph--line-height: 1.5;
 	--text-paragraph-lg: 1.125rem;
-	--text-paragraph-lg--line-height: 1.194;
+	--text-paragraph-lg--line-height: 1.5;
 	--text-paragraph-sm: 0.875rem;
-	--text-paragraph-sm--line-height: 1.214;
+	--text-paragraph-sm--line-height: 1.5;
 
 	--radius-sm: 0.25rem;
 	--radius-md: 0.5rem;

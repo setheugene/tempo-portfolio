@@ -2,7 +2,8 @@
  * Scoped CSS for the Process Steps component.
  *
  * Only what utilities can't express: the topo-lines mask on the intro
- * panel and hiding the strip's scrollbar once the arrows take over.
+ * panel, step-card heading colors, and hiding the strip's scrollbar once
+ * the arrows take over.
  */
 
 /*
@@ -29,4 +30,13 @@
 
 .tempo-process-steps-track[data-ps-enhanced]::-webkit-scrollbar {
 	display: none;
+}
+
+/*
+ * Step card headings in text/heading, as the card's title was before it
+ * became a WYSIWYG. :where() keeps specificity at zero so a Formats ->
+ * Color span still wins.
+ */
+.tempo-process-steps [data-ps-card] .tempo-prose :where(h1, h2, h3, h4, h5, h6) {
+	color: var(--color-heading-fill);
 }

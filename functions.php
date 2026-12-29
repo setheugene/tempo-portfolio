@@ -23,6 +23,7 @@ foreach (
 		'inc/icons.php',
 		'inc/options.php',
 		'inc/navigation.php',
+		'inc/global-components.php',
 		'inc/components.php',
 		'inc/blog.php',
 		'inc/related-posts.php',

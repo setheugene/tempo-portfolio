@@ -19,6 +19,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 const TEMPO_COMPONENTS_FIELD_NAME = 'page_components';
 
 /**
+ * Post types that get the Page Components field: pages, and Global
+ * Components (inc/global-components.php), which are built the same way.
+ * Also gates the admin-only field assets (inc/fields.php,
+ * inc/image-crop.php), so add a post type here and it gets both.
+ *
+ * @return string[]
+ */
+function tempo_get_component_post_types(): array {
+	return array( 'page', TEMPO_GLOBAL_COMPONENT_POST_TYPE );
+}
+
+/**
  * Discover every valid component folder under components/.
  *
  * @return array<string, array{slug: string, fields: string, render: string, css: string, js: string}>
@@ -91,14 +103,16 @@ add_action(
 						'layouts'      => $layouts,
 					),
 				),
-				'location' => array(
-					array(
+				// One OR group per post type.
+				'location' => array_map(
+					fn ( string $post_type ) => array(
 						array(
 							'param'    => 'post_type',
 							'operator' => '==',
-							'value'    => 'page',
+							'value'    => $post_type,
 						),
 					),
+					tempo_get_component_post_types()
 				),
 			)
 		);
@@ -125,14 +139,26 @@ add_action(
  *                              default) means the current post; pass an
  *                              ID where the global post isn't the page
  *                              that owns the field (e.g. the blog
- *                              archive, which reads the Posts page's).
+ *                              archive, which reads the Posts page's,
+ *                              or a Global Component's rows, see
+ *                              components/global-component/).
  */
 function tempo_render_components( string $field_name = TEMPO_COMPONENTS_FIELD_NAME, int|false $post_id = false ): void {
-	if ( ! have_rows( $field_name, $post_id ) ) {
+	// Posts whose rows are rendering right now, outermost first. A
+	// Global Component renders this function again for another post, so
+	// a post already on this stack would loop forever. The picker hides
+	// the layout on Global Components (inc/global-components.php); this
+	// is the safety net for content saved some other way.
+	static $rendering = array();
+
+	$owner_id = $post_id ? $post_id : (int) get_the_ID();
+
+	if ( in_array( $owner_id, $rendering, true ) || ! have_rows( $field_name, $post_id ) ) {
 		return;
 	}
 
-	$components = tempo_get_registered_components();
+	$rendering[] = $owner_id;
+	$components  = tempo_get_registered_components();
 
 	while ( have_rows( $field_name, $post_id ) ) {
 		the_row();
@@ -144,6 +170,55 @@ function tempo_render_components( string $field_name = TEMPO_COMPONENTS_FIELD_NA
 
 		include $components[ $layout ]['render'];
 	}
+
+	array_pop( $rendering );
+}
+
+/**
+ * The distinct component slugs a post's Page Components rows use,
+ * including the rows of any Global Component it places (each one's rows
+ * render on this page, so their CSS/JS has to load here too).
+ *
+ * @param int   $post_id Post to read.
+ * @param int[] $seen    Posts already read, so a Global Component that
+ *                       somehow contains itself can't loop.
+ * @return string[]
+ */
+function tempo_get_used_component_slugs( int $post_id, array $seen = array() ): array {
+	if ( in_array( $post_id, $seen, true ) ) {
+		return array();
+	}
+	$seen[] = $post_id;
+
+	// Raw (unformatted) value: cheaper than get_field()'s default
+	// formatting and safe outside the main loop. Raw rows are keyed by
+	// field key, not name.
+	$rows = get_field( TEMPO_COMPONENTS_FIELD_NAME, $post_id, false );
+
+	if ( ! is_array( $rows ) ) {
+		return array();
+	}
+
+	$slugs = array();
+
+	foreach ( $rows as $row ) {
+		$slug = $row['acf_fc_layout'] ?? '';
+
+		if ( TEMPO_GLOBAL_COMPONENT_LAYOUT === $slug ) {
+			$global_id = tempo_get_global_component_id( $row['field_tempo_global_component_component'] ?? 0 );
+
+			if ( $global_id ) {
+				$slugs = array_merge( $slugs, tempo_get_used_component_slugs( $global_id, $seen ) );
+			}
+			continue; // The layout itself has no CSS/JS.
+		}
+
+		if ( $slug ) {
+			$slugs[] = $slug;
+		}
+	}
+
+	return array_values( array_unique( $slugs ) );
 }
 
 /**
@@ -162,10 +237,7 @@ add_action(
 		$used_slugs   = is_singular( 'post' ) ? array( 'related-posts' ) : array();
 
 		if ( $post_id ) {
-			// Raw (unformatted) field value — cheaper than get_field()'s
-			// default formatting and safe to call outside the main loop.
-			$rows       = get_field( TEMPO_COMPONENTS_FIELD_NAME, $post_id, false );
-			$used_slugs = array_merge( $used_slugs, is_array( $rows ) ? wp_list_pluck( $rows, 'acf_fc_layout' ) : array() );
+			$used_slugs = array_merge( $used_slugs, tempo_get_used_component_slugs( $post_id ) );
 		}
 
 		if ( $blog_page_id && tempo_blog_hero_has_content( $blog_page_id ) ) {

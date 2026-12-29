@@ -25,12 +25,6 @@ return array(
 		),
 		tempo_tab_field( 'image_text', 'content', __( 'Content', 'tempo' ) ),
 		array(
-			'key'   => 'field_tempo_image_text_headline',
-			'name'  => 'headline',
-			'label' => __( 'Headline', 'tempo' ),
-			'type'  => 'text',
-		),
-		array(
 			'key'   => 'field_tempo_image_text_content',
 			'name'  => 'content',
 			'label' => __( 'Content', 'tempo' ),

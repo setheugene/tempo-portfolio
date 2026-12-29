@@ -58,3 +58,48 @@
 body.admin-bar .tempo-card-content-intro {
 	top: calc(var(--nav-height) + 80px + 32px);
 }
+
+/*
+ * WYSIWYG heading colors. Figma colors the eyebrow (Heading One, so an
+ * h1) with text/keyphrase and headlines with text/heading; both follow
+ * the Card Style scope. :where() keeps specificity at zero so a
+ * Formats -> Color span still wins.
+ */
+.tempo-card-content .tempo-prose :where(h1) {
+	color: var(--color-keyphrase-fill);
+}
+
+.tempo-card-content .tempo-prose :where(h2, h3, h4, h5, h6) {
+	color: var(--color-heading-fill);
+}
+
+/*
+ * CTA bar: from md, when the WYSIWYG ends in a paragraph holding a
+ * button (or a button group), that paragraph moves to a right-hand
+ * column, vertically centered against everything above it, which
+ * stacks in the left column. Without a trailing button the bar is
+ * plain stacked text. The spanned implicit rows are auto-sized and
+ * row-gap is 0, so unused ones take no space.
+ */
+@media (width >= 48rem) {
+	.tempo-card-content-cta:has(> :last-child .tempo-btn) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		column-gap: calc(var(--spacing) * 8);
+	}
+
+	.tempo-card-content-cta:has(> :last-child .tempo-btn) > * {
+		grid-column: 1;
+	}
+
+	.tempo-card-content-cta:has(> :last-child .tempo-btn) > :nth-last-child(2) {
+		margin-bottom: 0;
+	}
+
+	.tempo-card-content-cta > :last-child:has(.tempo-btn) {
+		grid-column: 2;
+		grid-row: 1 / span 12;
+		margin: 0;
+	}
+}

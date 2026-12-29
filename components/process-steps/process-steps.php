@@ -27,7 +27,7 @@ $steps = $steps ? $steps : array();
 $steps = array_values(
 	array_filter(
 		$steps,
-		static fn( $step ) => ! empty( $step['title'] ) || ! empty( $step['description'] )
+		static fn( $step ) => ! empty( $step['content'] )
 	)
 );
 
@@ -111,14 +111,10 @@ $arrow_class = 'grid size-11 place-items-center rounded-full bg-slider-button-fi
 							<?php // Decorative: the <ol> already conveys the order to assistive tech. ?>
 							<span class="font-heading text-heading-4 text-heading-fill" aria-hidden="true"><?php echo esc_html( sprintf( '.%02d', $index + 1 ) ); ?></span>
 
-							<div>
-								<?php if ( ! empty( $step['title'] ) ) : ?>
-									<h3 class="text-heading-5 text-heading-fill"><?php echo esc_html( $step['title'] ); ?></h3>
-								<?php endif; ?>
-
-								<?php if ( ! empty( $step['description'] ) ) : ?>
-									<p class="text-paragraph-lg"><?php echo esc_html( $step['description'] ); ?></p>
-								<?php endif; ?>
+							<div class="tempo-prose">
+								<?php
+								echo apply_filters( 'the_content', $step['content'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- invoking core's the_content filter chain, not declaring a new hook.
+								?>
 							</div>
 						</div>
 					</li>

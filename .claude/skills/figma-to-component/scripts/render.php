@@ -147,7 +147,7 @@ function wp_get_attachment_image( $image, $size = 'full', $icon = false, $attr =
 	return $html . '>';
 }
 function tempo_heading_tag( $value, $fallback = 'h2' ) {
-	return is_string( $value ) && preg_match( '/^h[1-6]$/', $value ) ? $value : $fallback;
+	return is_string( $value ) && preg_match( '/^(h[1-6]|p)$/', $value ) ? $value : $fallback;
 }
 function tempo_render_image_crop( $field, $size = 'full', $attr = array(), $cover = false ) {
 	$value = get_sub_field( $field );

@@ -1,0 +1,10 @@
+/**
+ * Scoped CSS for the Feature Grid component.
+ *
+ * Only what utilities can't express: muted body copy inside the
+ * WYSIWYGs. Headings keep the section's foreground color. :where()
+ * keeps specificity at zero, so a Formats -> Color span still wins.
+ */
+.tempo-feature-grid .tempo-prose :where(p, ul, ol) {
+	color: var(--color-muted-foreground-fill);
+}

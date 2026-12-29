@@ -15,11 +15,10 @@ $image_id = get_sub_field( 'image' );
 $image_position = get_sub_field( 'image_position' );
 $image_position = $image_position ? $image_position : 'left';
 
-$headline = get_sub_field( 'headline' );
-$content  = get_sub_field( 'content' );
+$content = get_sub_field( 'content' );
 
 // Nothing filled out at all — don't render an empty section.
-if ( ! $image_id && ! $headline && ! $content ) {
+if ( ! $image_id && ! $content ) {
 	return;
 }
 
@@ -43,21 +42,15 @@ $row_class = 'right' === $image_position ? 'md:flex-row-reverse' : 'md:flex-row'
 			</div>
 		<?php endif; ?>
 
-		<div class="fade-in w-full md:w-1/2">
-			<?php if ( $headline ) : ?>
-				<h2><?php echo esc_html( $headline ); ?></h2>
-			<?php endif; ?>
-
-			<?php if ( $content ) : ?>
-				<div class="tempo-prose">
-					<?php
-					// apply_filters (not a raw echo) so shortcodes/embeds in the
-					// WYSIWYG content still process, matching core the_content()
-					// behavior.
-					echo apply_filters( 'the_content', $content ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- invoking core's the_content filter chain, not declaring a new hook.
-					?>
-				</div>
-			<?php endif; ?>
-		</div>
+		<?php if ( $content ) : ?>
+			<div class="fade-in tempo-prose w-full md:w-1/2">
+				<?php
+				// apply_filters (not a raw echo) so shortcodes/embeds in the
+				// WYSIWYG content still process, matching core the_content()
+				// behavior.
+				echo apply_filters( 'the_content', $content ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- invoking core's the_content filter chain, not declaring a new hook.
+				?>
+			</div>
+		<?php endif; ?>
 	</div>
 </section>

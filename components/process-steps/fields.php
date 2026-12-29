@@ -46,17 +46,14 @@ return array(
 			'button_label' => __( 'Add Step', 'tempo' ),
 			'sub_fields'   => array(
 				array(
-					'key'   => 'field_tempo_process_steps_step_title',
-					'name'  => 'title',
-					'label' => __( 'Title', 'tempo' ),
-					'type'  => 'text',
-				),
-				array(
-					'key'   => 'field_tempo_process_steps_step_description',
-					'name'  => 'description',
-					'label' => __( 'Description', 'tempo' ),
-					'type'  => 'textarea',
-					'rows'  => 3,
+					'key'          => 'field_tempo_process_steps_step_content',
+					'name'         => 'content',
+					'label'        => __( 'Content', 'tempo' ),
+					'type'         => 'wysiwyg',
+					'media_upload' => 0,
+					// Step cards are always dark, whatever the Style; preview
+					// the editor that way (assets/js/admin/fields.js).
+					'wrapper'      => array( 'class' => 'tempo-scope-fixed-dark' ),
 				),
 				array(
 					'key'           => 'field_tempo_process_steps_step_image',

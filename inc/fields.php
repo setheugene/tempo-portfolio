@@ -60,10 +60,12 @@ function tempo_style_field( string $slug, array $args = array() ): array {
 }
 
 /**
- * The "Heading tag" field that goes right after every heading text
- * field: picks the heading's level (h1-h6) for the page outline. The
- * template keeps the heading's visual size whatever the tag (CLAUDE.md
- * "Typography"), so changing it never changes the look.
+ * The "Heading tag" field that goes right before every heading text
+ * field: picks the heading's level (h1-h6) for the page outline, or p
+ * to keep it out of the outline. The template keeps the heading's
+ * visual size whatever the tag (CLAUDE.md "Typography"), so changing it
+ * never changes the look. It's 40% wide so it shares a row with its
+ * text field: give that field 'wrapper' => array( 'width' => '60' ).
  *
  * Read it back with tempo_heading_tag(), which validates the value.
  *
@@ -86,20 +88,22 @@ function tempo_heading_tag_field( string $slug, string $recommended = 'h2', stri
 			'h4' => 'H4',
 			'h5' => 'H5',
 			'h6' => 'H6',
+			'p'  => 'P',
 		),
 		'default_value' => $recommended,
+		'wrapper'       => array( 'width' => '40' ),
 	);
 }
 
 /**
- * A saved heading tag, or $fallback when it's empty or not h1-h6. Safe to
- * echo as a tag name.
+ * A saved heading tag, or $fallback when it's empty or not h1-h6/p.
+ * Safe to echo as a tag name.
  *
  * @param mixed  $value    The field value (get_sub_field()).
  * @param string $fallback Tag to use when $value isn't valid.
  */
 function tempo_heading_tag( $value, string $fallback = 'h2' ): string {
-	return is_string( $value ) && preg_match( '/^h[1-6]$/', $value ) ? $value : $fallback;
+	return is_string( $value ) && preg_match( '/^(h[1-6]|p)$/', $value ) ? $value : $fallback;
 }
 
 /**
@@ -126,7 +130,8 @@ function tempo_tab_field( string $slug, string $name, string $label ): array {
  * Load the admin-only assets that (a) color the Style field's buttons
  * to preview each .theme-* scope and (b) keep a WYSIWYG field's
  * TinyMCE iframe in sync with its row's Style field (see
- * assets/js/admin/fields.js) — on page-edit screens only, the only
+ * assets/js/admin/fields.js) — on the edit screens of post types with
+ * the Page Components field (tempo_get_component_post_types()), the only
  * place this field renders.
  */
 add_action(
@@ -136,7 +141,7 @@ add_action(
 			return;
 		}
 
-		if ( 'page' !== get_current_screen()?->post_type ) {
+		if ( ! in_array( get_current_screen()?->post_type, tempo_get_component_post_types(), true ) ) {
 			return;
 		}
 

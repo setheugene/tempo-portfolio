@@ -4,18 +4,21 @@
  *
  * Runs inside tempo_render_components()'s flexible-content loop, so
  * get_sub_field()/the_sub_field() are available directly.
+ *
+ * The section itself has no .theme-* class (its background is a photo,
+ * see CLAUDE.md), but the content wrapper is .theme-dark with no
+ * background of its own: the text always sits on the black overlay or
+ * the dark fallback, so links and buttons in the WYSIWYG need the dark
+ * scope's colors to stay legible.
  */
 
-$headline      = get_sub_field( 'headline' );
-$subheadline   = get_sub_field( 'subheadline' );
+$content       = get_sub_field( 'content' );
 $background_id = get_sub_field( 'background_image' );
 $alignment     = get_sub_field( 'alignment' );
 $alignment     = $alignment ? $alignment : 'center';
-$cta_text      = get_sub_field( 'cta_text' );
-$cta_url       = get_sub_field( 'cta_url' );
 
 // Nothing filled out at all — don't render an empty section.
-if ( ! $headline && ! $subheadline && ! $background_id && ! ( $cta_text && $cta_url ) ) {
+if ( ! $content && ! $background_id ) {
 	return;
 }
 
@@ -46,17 +49,13 @@ $align_classes = match ( $alignment ) {
 		<div class="absolute inset-0 -z-10 bg-black/50"></div>
 	<?php endif; ?>
 
-	<div data-hero-content class="fade-in mx-auto flex max-w-3xl flex-col <?php echo esc_attr( $align_classes ); ?> px-6 py-24">
-		<h1 class="text-heading-2"><?php echo esc_html( $headline ); ?></h1>
-
-		<?php if ( $subheadline ) : ?>
-			<p class="text-lg text-background/80"><?php echo esc_html( $subheadline ); ?></p>
-		<?php endif; ?>
-
-		<?php if ( $cta_text && $cta_url ) : ?>
-			<a href="<?php echo esc_url( $cta_url ); ?>" class="tempo-btn tempo-btn-primary">
-				<?php echo esc_html( $cta_text ); ?>
-			</a>
-		<?php endif; ?>
-	</div>
+	<?php if ( $content ) : ?>
+		<div data-hero-content class="theme-dark fade-in tempo-prose mx-auto w-full max-w-3xl px-6 py-24 text-foreground-fill">
+			<?php
+			// apply_filters (not a raw echo) so shortcodes/embeds still
+			// process, matching core the_content() behavior.
+			echo apply_filters( 'the_content', $content ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- invoking core's the_content filter chain, not declaring a new hook.
+			?>
+		</div>
+	<?php endif; ?>
 </section>

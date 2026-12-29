@@ -11,6 +11,9 @@
  * Card Style for every card inside it, so cards always contrast with
  * the section behind them.
  *
+ * The intro card, the CTA bar and each step card are one WYSIWYG
+ * apiece, all previewed in the Card Style scope they render on.
+ *
  * Tabs: Options (both pickers), Content (intro card + CTA bar), Cards.
  *
  * Set '_draft' => true below to hide this component from the client's
@@ -36,36 +39,22 @@ return array(
 		),
 		tempo_tab_field( 'card_content', 'content', __( 'Content', 'tempo' ) ),
 		array(
-			'key'          => 'field_tempo_card_content_headline',
-			'name'         => 'headline',
-			'label'        => __( 'Headline', 'tempo' ),
-			'type'         => 'text',
+			'key'          => 'field_tempo_card_content_content',
+			'name'         => 'content',
+			'label'        => __( 'Intro', 'tempo' ),
+			'type'         => 'wysiwyg',
 			'instructions' => __( 'Shown in the sticky intro card.', 'tempo' ),
+			'media_upload' => 0,
+			'wrapper'      => array( 'class' => 'tempo-scope-from-card_style' ),
 		),
 		array(
-			'key'   => 'field_tempo_card_content_intro',
-			'name'  => 'intro',
-			'label' => __( 'Intro', 'tempo' ),
-			'type'  => 'textarea',
-			'rows'  => 4,
-		),
-		array(
-			'key'   => 'field_tempo_card_content_cta_heading',
-			'name'  => 'cta_heading',
-			'label' => __( 'CTA Heading', 'tempo' ),
-			'type'  => 'text',
-		),
-		array(
-			'key'   => 'field_tempo_card_content_cta_text',
-			'name'  => 'cta_text',
-			'label' => __( 'CTA Button Text', 'tempo' ),
-			'type'  => 'text',
-		),
-		array(
-			'key'   => 'field_tempo_card_content_cta_url',
-			'name'  => 'cta_url',
-			'label' => __( 'CTA Button URL', 'tempo' ),
-			'type'  => 'url',
+			'key'          => 'field_tempo_card_content_cta_content',
+			'name'         => 'cta_content',
+			'label'        => __( 'CTA Bar', 'tempo' ),
+			'type'         => 'wysiwyg',
+			'instructions' => __( 'The full-width bar under the cards. From tablet width up, a button at the very end sits to the right of the text.', 'tempo' ),
+			'media_upload' => 0,
+			'wrapper'      => array( 'class' => 'tempo-scope-from-card_style' ),
 		),
 		tempo_tab_field( 'card_content', 'cards', __( 'Cards', 'tempo' ) ),
 		array(
@@ -78,17 +67,12 @@ return array(
 			'button_label' => __( 'Add Card', 'tempo' ),
 			'sub_fields'   => array(
 				array(
-					'key'   => 'field_tempo_card_content_step_title',
-					'name'  => 'title',
-					'label' => __( 'Title', 'tempo' ),
-					'type'  => 'text',
-				),
-				array(
-					'key'   => 'field_tempo_card_content_step_description',
-					'name'  => 'description',
-					'label' => __( 'Description', 'tempo' ),
-					'type'  => 'textarea',
-					'rows'  => 3,
+					'key'          => 'field_tempo_card_content_step_content',
+					'name'         => 'content',
+					'label'        => __( 'Content', 'tempo' ),
+					'type'         => 'wysiwyg',
+					'media_upload' => 0,
+					'wrapper'      => array( 'class' => 'tempo-scope-from-card_style' ),
 				),
 			),
 		),

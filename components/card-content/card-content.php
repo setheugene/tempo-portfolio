@@ -26,12 +26,8 @@ $style = $style ? $style : 'accent';
 $card_style = get_sub_field( 'card_style' );
 $card_style = $card_style ? $card_style : 'dark';
 
-$headline    = get_sub_field( 'headline' );
-$intro       = get_sub_field( 'intro' );
-$cta_heading = get_sub_field( 'cta_heading' );
-$cta_text    = get_sub_field( 'cta_text' );
-$cta_url     = get_sub_field( 'cta_url' );
-$has_button  = $cta_text && $cta_url;
+$content     = get_sub_field( 'content' );
+$cta_content = get_sub_field( 'cta_content' );
 
 $steps = get_sub_field( 'steps' );
 $steps = $steps ? $steps : array();
@@ -41,16 +37,26 @@ $steps = $steps ? $steps : array();
 $steps = array_values(
 	array_filter(
 		$steps,
-		static fn( $step ) => ! empty( $step['title'] ) || ! empty( $step['description'] )
+		static fn( $step ) => ! empty( $step['content'] )
 	)
 );
 
 // Nothing filled out at all — don't render an empty section.
-if ( ! $headline && ! $intro && ! $steps && ! $cta_heading && ! $has_button ) {
+if ( ! $content && ! $steps && ! $cta_content ) {
 	return;
 }
 
 $card_class = 'theme-' . $card_style . ' bg-background-fill text-foreground-fill rounded-md';
+
+/**
+ * Echo WYSIWYG content through the_content's filters, so shortcodes
+ * and embeds still process, matching core the_content() behavior.
+ *
+ * @param string $html Raw WYSIWYG value.
+ */
+$tempo_card_content_wysiwyg = static function ( string $html ): void {
+	echo apply_filters( 'the_content', $html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- invoking core's the_content filter chain, not declaring a new hook.
+};
 ?>
 <section
 	class="tempo-card-content theme-spacing theme-<?php echo esc_attr( $style ); ?> tempo-container relative isolate bg-background-fill text-foreground-fill"
@@ -61,38 +67,24 @@ $card_class = 'theme-' . $card_style . ' bg-background-fill text-foreground-fill
 		<div class="tempo-card-content-topo"></div>
 	</div>
 
-	<?php if ( $headline || $intro || $steps ) : ?>
+	<?php if ( $content || $steps ) : ?>
 		<div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
-			<?php if ( $headline || $intro ) : ?>
-				<div class="tempo-card-content-intro fade-in <?php echo esc_attr( $card_class ); ?> p-6 lg:sticky lg:self-start">
-					<div>
-						<?php if ( $headline ) : ?>
-							<h2 class="text-heading-3 text-heading-fill"><?php echo esc_html( $headline ); ?></h2>
-						<?php endif; ?>
-
-						<?php if ( $intro ) : ?>
-							<p><?php echo nl2br( esc_html( $intro ) ); ?></p>
-						<?php endif; ?>
-					</div>
+			<?php if ( $content ) : ?>
+				<div class="tempo-card-content-intro fade-in tempo-prose <?php echo esc_attr( $card_class ); ?> p-6 lg:sticky lg:self-start">
+					<?php $tempo_card_content_wysiwyg( $content ); ?>
 				</div>
 			<?php endif; ?>
 
 			<?php if ( $steps ) : ?>
-				<ol role="list" class="flex flex-col gap-8 <?php echo ( $headline || $intro ) ? 'lg:col-span-2 lg:pt-30' : 'lg:col-span-3'; ?>">
+				<ol role="list" class="flex flex-col gap-8 <?php echo $content ? 'lg:col-span-2 lg:pt-30' : 'lg:col-span-3'; ?>">
 					<?php foreach ( $steps as $index => $step ) : ?>
 						<li class="fade-in <?php echo esc_attr( $card_class ); ?> p-5 md:w-[calc(50%-1rem)] md:even:self-end">
 							<div class="flex flex-col gap-8">
 								<?php // Decorative: the <ol> already conveys the order to assistive tech. ?>
 								<span aria-hidden="true"><?php echo esc_html( sprintf( '%02d.', $index + 1 ) ); ?></span>
 
-								<div>
-									<?php if ( ! empty( $step['title'] ) ) : ?>
-										<h3 class="text-heading-5 text-heading-fill mb-4 last:mb-0"><?php echo esc_html( $step['title'] ); ?></h3>
-									<?php endif; ?>
-
-									<?php if ( ! empty( $step['description'] ) ) : ?>
-										<p class="text-paragraph-lg"><?php echo esc_html( $step['description'] ); ?></p>
-									<?php endif; ?>
+								<div class="tempo-prose">
+									<?php $tempo_card_content_wysiwyg( $step['content'] ); ?>
 								</div>
 							</div>
 						</li>
@@ -102,19 +94,10 @@ $card_class = 'theme-' . $card_style . ' bg-background-fill text-foreground-fill
 		</div>
 	<?php endif; ?>
 
-	<?php if ( $cta_heading || $has_button ) : ?>
-		<div class="fade-in <?php echo esc_attr( $card_class ); ?> p-5 <?php echo ( $headline || $intro || $steps ) ? 'mt-12 md:mt-20' : ''; ?>">
-			<div class="flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between">
-				<?php if ( $cta_heading ) : ?>
-					<p class="text-heading-5 font-heading mb-0"><?php echo esc_html( $cta_heading ); ?></p>
-				<?php endif; ?>
-
-				<?php if ( $has_button ) : ?>
-					<a href="<?php echo esc_url( $cta_url ); ?>" class="tempo-btn tempo-btn-primary mt-0 shrink-0">
-						<?php echo esc_html( $cta_text ); ?>
-					</a>
-				<?php endif; ?>
-			</div>
+	<?php if ( $cta_content ) : ?>
+		<?php // From md, a trailing button sits to the right of the text (card-content.css). ?>
+		<div class="tempo-card-content-cta fade-in tempo-prose <?php echo esc_attr( $card_class ); ?> p-5 <?php echo ( $content || $steps ) ? 'mt-12 md:mt-20' : ''; ?>">
+			<?php $tempo_card_content_wysiwyg( $cta_content ); ?>
 		</div>
 	<?php endif; ?>
 </section>

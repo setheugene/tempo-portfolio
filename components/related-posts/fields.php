@@ -104,12 +104,13 @@ return array(
 			),
 		),
 		tempo_tab_field( 'related_posts', 'content', __( 'Content', 'tempo' ) ),
-		array(
-			'key'   => 'field_tempo_related_posts_heading',
-			'name'  => 'heading',
-			'label' => __( 'Heading', 'tempo' ),
-			'type'  => 'text',
-		),
 		tempo_heading_tag_field( 'related_posts', 'h2' ),
+		array(
+			'key'     => 'field_tempo_related_posts_heading',
+			'name'    => 'heading',
+			'label'   => __( 'Heading', 'tempo' ),
+			'type'    => 'text',
+			'wrapper' => array( 'width' => '60' ),
+		),
 	),
 );

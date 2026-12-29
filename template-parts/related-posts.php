@@ -21,8 +21,9 @@
  *   post_ids     Post IDs in display order. Nothing renders when none
  *                of them is a published post.
  *   heading      Heading text. Optional.
- *   heading_tag  'h1'-'h6'. Default 'h2'. Card titles go one level
- *                below it (h6 at most), or h2 with no heading.
+ *   heading_tag  'h1'-'h6' or 'p'. Default 'h2'. Card titles go one
+ *                level below it (h6 at most), or h2 with no heading or
+ *                a 'p' one (which isn't in the outline).
  *   style        'light' | 'accent'. Default 'light'. Never dark: the
  *                cards are always dark (post-card.php).
  *
@@ -43,7 +44,7 @@ $post_ids    = array_values( array_filter( array_map( 'absint', (array) $tempo_r
 $heading     = (string) $tempo_rp['heading'];
 $heading_tag = tempo_heading_tag( $tempo_rp['heading_tag'], 'h2' );
 $style       = in_array( $tempo_rp['style'], array( 'light', 'accent' ), true ) ? $tempo_rp['style'] : 'light';
-$card_tag    = $heading ? 'h' . min( 6, (int) substr( $heading_tag, 1 ) + 1 ) : 'h2';
+$card_tag    = $heading && 'p' !== $heading_tag ? 'h' . min( 6, (int) substr( $heading_tag, 1 ) + 1 ) : 'h2';
 
 if ( ! $post_ids ) {
 	return;

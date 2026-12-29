@@ -1,0 +1,68 @@
+/**
+ * Scoped CSS for the List Content component.
+ *
+ * Only what utilities can't express: the topo-lines mask, WYSIWYG
+ * heading colors, the stretched row link and the arrow nudge.
+ */
+
+/*
+ * Topographic lines, same artwork as Scrolling Cards / Timeline, as a
+ * mask over a scoped color so they follow the Style picker. Figma
+ * draws them black at 13%, which is heading-fill in the light/accent
+ * scopes (white in dark, so they stay visible there).
+ */
+.tempo-list-content-topo {
+	background-color: color-mix(in srgb, var(--color-heading-fill) 13%, transparent);
+	mask: url('../../assets/img/topo-tall.svg') center / 100% 100% no-repeat;
+}
+
+/*
+ * Figma colors the eyebrow (Heading One, so an h1) with text/keyphrase
+ * and headlines with text/heading. :where() keeps specificity at zero,
+ * so an editor's Formats -> Color span still wins.
+ */
+.tempo-list-content .tempo-prose :where(h1) {
+	color: var(--color-keyphrase-fill);
+}
+
+.tempo-list-content .tempo-prose :where(h2, h3, h4, h5, h6) {
+	color: var(--color-heading-fill);
+}
+
+/* Stretched link: the title's ::after covers the whole row. */
+.tempo-list-content-link::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: var(--radius-sm);
+}
+
+.tempo-list-content-link:focus-visible {
+	outline: none;
+}
+
+.tempo-list-content-link:focus-visible::after {
+	outline: 2px solid var(--color-keyphrase-fill);
+	outline-offset: 4px;
+}
+
+/*
+ * Arrow nudge on hover/focus. The arrow column has 24px of right
+ * padding (pr-3 below lg, pr-6 from lg), so a 12px move never leaves
+ * it and never reaches the card padding.
+ */
+.tempo-list-content-arrow {
+	transition: translate 300ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.tempo-list-content-item:has(.tempo-list-content-link:focus-visible) .tempo-list-content-arrow {
+		translate: 12px 0;
+	}
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.tempo-list-content-item:hover .tempo-list-content-arrow {
+		translate: 12px 0;
+	}
+}
