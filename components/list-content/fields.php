@@ -2,14 +2,14 @@
 /**
  * ACF flexible-content layout for the List Content component.
  *
- * A centered section heading over one card: a full-width card heading
- * (a short keyphrase-colored label), an intro row (two WYSIWYGs side
- * by side) and then a numbered list of rows, each a
- * large title, a short description and an arrow. A row with a link
+ * A centered section heading over one card: a card heading (a short
+ * keyphrase-colored label), a full-width intro WYSIWYG and then a
+ * numbered list of rows, each a large title, a short description and
+ * an arrow. A row with a link
  * becomes one big click target; its arrow nudges right on hover.
  * Rows are numbered automatically (01, 02, ...) from their order.
  *
- * Tabs: Options, Content (heading, card heading + intro row), Items.
+ * Tabs: Options, Content (heading, card heading + intro), Items.
  *
  * Set '_draft' => true below to hide this component from the client's
  * "Add Component" picker.
@@ -39,21 +39,16 @@ return array(
 			'key'          => 'field_tempo_list_content_card_heading',
 			'name'         => 'card_heading',
 			'label'        => __( 'Card Heading', 'tempo' ),
-			'instructions' => __( 'Short label across the top of the card, above both intro columns.', 'tempo' ),
+			'instructions' => __( 'Short label across the top of the card, above the intro.', 'tempo' ),
 			'type'         => 'text',
 			'wrapper'      => array( 'width' => '60' ),
 		),
 		array(
-			'key'   => 'field_tempo_list_content_intro_left',
-			'name'  => 'intro_left',
-			'label' => __( 'Intro Left', 'tempo' ),
-			'type'  => 'wysiwyg',
-		),
-		array(
-			'key'   => 'field_tempo_list_content_intro_right',
-			'name'  => 'intro_right',
-			'label' => __( 'Intro Right', 'tempo' ),
-			'type'  => 'wysiwyg',
+			'key'          => 'field_tempo_list_content_intro_left',
+			'name'         => 'intro_left',
+			'label'        => __( 'Intro', 'tempo' ),
+			'instructions' => __( 'Runs the full width of the card, above the items.', 'tempo' ),
+			'type'         => 'wysiwyg',
 		),
 		tempo_tab_field( 'list_content', 'items', __( 'Items', 'tempo' ) ),
 		array_merge(

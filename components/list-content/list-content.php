@@ -10,9 +10,8 @@
  * background-fill surface on top of them, so the lines only show
  * around it. The card heading runs full width across the top of the
  * card, inside the intro block so no divider falls between it and the
- * intro columns. The intro row and every list row share one column
- * template from lg up, so the intro's right column lines up with the
- * rows' descriptions.
+ * intro, which also runs the full card width. Every list row shares one
+ * column template, so all the descriptions line up.
  *
  * A linked row uses a stretched link: the <a> wraps only the title
  * (so its accessible name is the title, not the whole row) and its
@@ -24,13 +23,13 @@
 $style = get_sub_field( 'style' );
 $style = $style ? $style : 'accent';
 
+// The intro is stored as intro_left, from when it had a second, right column.
 $heading          = get_sub_field( 'heading' );
 $card_heading     = get_sub_field( 'card_heading' );
 $card_heading_tag = tempo_heading_tag( get_sub_field( 'card_heading_tag' ), 'h3' );
-$intro_left       = get_sub_field( 'intro_left' );
-$intro_right      = get_sub_field( 'intro_right' );
+$intro            = get_sub_field( 'intro_left' );
 $item_tag         = tempo_heading_tag( get_sub_field( 'item_heading_tag' ), 'h3' );
-$has_intro        = $card_heading || $intro_left || $intro_right;
+$has_intro        = $card_heading || $intro;
 
 $items = get_sub_field( 'items' );
 $items = is_array( $items ) ? $items : array();
@@ -49,14 +48,16 @@ if ( ! $heading && ! $has_intro && ! $items ) {
 	return;
 }
 
-// Shared by the intro row and the list rows: title | description | arrow.
-// The arrow column has a fixed width (from lg: 32px arrow + 24px right
+// Shared by every list row: title | description | arrow.
+// From lg the columns follow Figma's 539 / 399 / 104px split (32px
+// gaps) of the 1106px card body: the text columns scale as fr, and the
+// arrow column is fixed (the 32px arrow right-aligned with 24px of
 // padding) so rows with and without an arrow resolve the fr columns
 // identically, so every description starts at the same x. A row
 // without a link has no arrow, and its description runs on through the
 // arrow column to the card's edge. Below lg the arrow sits beside the
 // title and the description runs full width under both.
-$columns = 'grid grid-cols-[minmax(0,1fr)_2.75rem] gap-x-5 md:gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,634fr)_minmax(0,357fr)_3.5rem]';
+$columns = 'grid grid-cols-[minmax(0,1fr)_2.75rem] gap-x-5 md:gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,539fr)_minmax(0,399fr)_6.5rem]';
 
 /**
  * Echo WYSIWYG content through the_content's filters, so shortcodes
@@ -85,22 +86,12 @@ $tempo_list_content_wysiwyg = static function ( string $content ): void {
 			<?php if ( $has_intro ) : ?>
 				<div class="pb-8 last:pb-0">
 					<?php if ( $card_heading ) : ?>
-						<<?php echo esc_html( $card_heading_tag ); ?> class="fade-in text-heading-1 text-keyphrase-fill <?php echo ( $intro_left || $intro_right ) ? 'mb-4' : ''; ?>"><?php echo esc_html( $card_heading ); ?></<?php echo esc_html( $card_heading_tag ); ?>>
+						<<?php echo esc_html( $card_heading_tag ); ?> class="fade-in text-heading-1 text-keyphrase-fill <?php echo $intro ? 'mb-5' : ''; ?>"><?php echo esc_html( $card_heading ); ?></<?php echo esc_html( $card_heading_tag ); ?>>
 					<?php endif; ?>
 
-					<?php if ( $intro_left || $intro_right ) : ?>
-						<div class="<?php echo esc_attr( $columns ); ?> items-center">
-							<?php if ( $intro_left ) : ?>
-								<div class="fade-in tempo-prose col-span-2 lg:col-span-1">
-									<?php $tempo_list_content_wysiwyg( $intro_left ); ?>
-								</div>
-							<?php endif; ?>
-
-							<?php if ( $intro_right ) : ?>
-								<div class="fade-in tempo-prose col-span-2 <?php echo $intro_left ? '' : 'lg:col-start-2'; ?>">
-									<?php $tempo_list_content_wysiwyg( $intro_right ); ?>
-								</div>
-							<?php endif; ?>
+					<?php if ( $intro ) : ?>
+						<div class="fade-in tempo-prose">
+							<?php $tempo_list_content_wysiwyg( $intro ); ?>
 						</div>
 					<?php endif; ?>
 				</div>
@@ -115,13 +106,13 @@ $tempo_list_content_wysiwyg = static function ( string $content ): void {
 						$item_class = ( $has_intro || $index > 0 ) ? 'pt-8' : '';
 						?>
 						<li class="tempo-list-content-item <?php echo $item_link ? 'relative' : ''; ?> pb-8 last:pb-0 <?php echo esc_attr( $item_class ); ?>">
-							<div class="fade-in <?php echo esc_attr( $columns ); ?>">
+							<div class="fade-in <?php echo esc_attr( $columns ); ?> lg:items-center">
 								<div class="<?php echo $item_link ? '' : 'col-span-2'; ?> flex flex-col items-start gap-3 md:flex-row md:gap-8 lg:col-span-1">
 									<?php // Decorative: the <ol> already conveys the order to assistive tech. ?>
-									<span class="text-heading-6 font-heading w-[35px] shrink-0 text-keyphrase-fill" aria-hidden="true"><?php echo esc_html( sprintf( '%02d', $index + 1 ) ); ?></span>
+									<span class="text-heading-5 font-heading w-13 shrink-0 text-keyphrase-fill" aria-hidden="true"><?php echo esc_html( sprintf( '%02d', $index + 1 ) ); ?></span>
 
 									<?php if ( ! empty( $item['heading'] ) ) : ?>
-										<<?php echo esc_html( $item_tag ); ?> class="text-heading-4 text-heading-fill">
+										<<?php echo esc_html( $item_tag ); ?> class="text-heading-5 text-heading-fill">
 											<?php if ( $item_link ) : ?>
 												<a
 													href="<?php echo esc_url( $item_link['url'] ); ?>"
