@@ -45,6 +45,19 @@ body.admin-bar .site-header {
 	}
 }
 
+/*
+ * At 600px and below, WordPress' admin-bar.css switches #wpadminbar to
+ * position: absolute, so it scrolls away with the page while our header
+ * stays fixed at top: 46px — leaving a strip where page content shows
+ * through above the nav. Keep the admin bar fixed here too so the two
+ * stay stacked. Logged-in visitors only; the public site never has it.
+ */
+@media screen and (max-width: 600px) {
+	body.admin-bar #wpadminbar {
+		position: fixed;
+	}
+}
+
 .site-main {
 	padding-top: var(--nav-height);
 }

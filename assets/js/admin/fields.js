@@ -9,7 +9,10 @@
  * get on the front end while they're still typing. A WYSIWYG whose
  * text always lands on one scope (a component with no picker, e.g.
  * Timeline) gets a fixed tempo-scope-fixed-<light|dark|accent> class
- * instead, applied once and never synced.
+ * instead, applied once and never synced. A WYSIWYG on a surface that
+ * always contrasts with its picker (Membership Cards' cards) adds
+ * tempo-scope-contrast: it follows the picker, inverted the same way
+ * as PHP's tempo_contrast_scope() (inc/fields.php).
  *
  * Runs in the parent wp-admin document (not inside the iframe, unlike
  * tinymce-formats.js's classic TinyMCE plugin), reaching into each
@@ -47,6 +50,13 @@ function tagStyleButtons( field ) {
 const SCOPE_FROM_PREFIX = 'tempo-scope-from-';
 
 const FIXED_PREFIX = 'tempo-scope-fixed-';
+
+const CONTRAST_CLASS = 'tempo-scope-contrast';
+
+// Mirrors tempo_contrast_scope() in inc/fields.php; keep the two in step.
+function contrastScope( value ) {
+	return 'dark' === value ? 'light' : 'dark';
+}
 
 function fixedScope( wysiwygField ) {
 	const match = Array.from( wysiwygField.$el[ 0 ].classList ).find( ( name ) =>
@@ -92,7 +102,11 @@ function syncRow( $row ) {
 
 		const picker = acf.getFields( { name: scopeFieldName( wysiwygField ), parent: $row } )[ 0 ];
 		if ( picker ) {
-			setThemeClass( editor, picker.val() || 'light' );
+			const value = picker.val() || 'light';
+			setThemeClass(
+				editor,
+				wysiwygField.$el.hasClass( CONTRAST_CLASS ) ? contrastScope( value ) : value
+			);
 		}
 	} );
 }

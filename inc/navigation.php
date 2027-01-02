@@ -75,8 +75,8 @@ add_action(
 
 		/*
 		 * Menu-level (not item-level) settings for the footer link
-		 * columns. Shown under Appearance -> Menus' "Menu Settings" once
-		 * the menu is assigned to Footer Menu 1 or 2. Read by
+		 * menu. Shown under Appearance -> Menus' "Menu Settings" once
+		 * the menu is assigned to Footer Menu. Read by
 		 * tempo_get_footer_menu_heading().
 		 */
 		acf_add_local_field_group(
@@ -98,13 +98,6 @@ add_action(
 							'param'    => 'nav_menu',
 							'operator' => '==',
 							'value'    => 'location/footer_1',
-						),
-					),
-					array(
-						array(
-							'param'    => 'nav_menu',
-							'operator' => '==',
-							'value'    => 'location/footer_2',
 						),
 					),
 				),
@@ -350,11 +343,14 @@ function tempo_render_mobile_nav_item( array $node, int $depth = 2 ): void {
 	if ( empty( $children ) ) {
 		// Link Style only applies to top-level items, same as desktop.
 		$style_class = 2 === $depth ? tempo_get_nav_link_style_class( $item ) : '';
-		if ( str_contains( $style_class, 'tempo-btn' ) ) {
+		$is_button   = str_contains( $style_class, 'tempo-btn' );
+		if ( $is_button ) {
 			$style_class .= ' w-full';
 		}
+		// Buttons are pushed to the bottom of the panel (see the list's classes in header.php).
+		$li_class = $is_button ? 'mt-auto border-b-0 pt-3' : ( $style_class ? 'py-3' : $indent );
 		?>
-		<li class="<?php echo esc_attr( $style_class ? 'py-3' : $indent ); ?>">
+		<li class="<?php echo esc_attr( $li_class ); ?>"<?php echo $is_button ? ' data-mobile-nav-button' : ''; ?>>
 			<a href="<?php echo esc_url( $item->url ); ?>" target="<?php echo esc_attr( $item->target ? $item->target : '_self' ); ?>" class="<?php echo esc_attr( $style_class ? $style_class : 'block py-3 text-heading-fill' ); ?>">
 				<?php echo esc_html( $item->title ); ?>
 			</a>

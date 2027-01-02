@@ -58,7 +58,7 @@ $primary_tree = tempo_get_primary_nav_tree();
 			id="mobile-nav-panel"
 			data-mobile-nav-panel
 			data-state="closed"
-			class="theme-light fixed inset-0 z-50 hidden overflow-y-auto bg-background-fill text-foreground-fill data-[state=open]:block lg:hidden"
+			class="theme-light fixed inset-0 z-50 hidden flex-col overflow-y-auto bg-background-fill text-foreground-fill data-[state=open]:flex lg:hidden"
 		>
 			<div class="tempo-container border-b border-border-fill">
 				<div class="flex h-16 items-center justify-between gap-8">
@@ -70,9 +70,10 @@ $primary_tree = tempo_get_primary_nav_tree();
 				</div>
 			</div>
 
-			<div class="tempo-container pb-10 pt-2">
-				<nav aria-label="<?php esc_attr_e( 'Primary', 'tempo' ); ?>">
-					<ul class="flex flex-col divide-y divide-border-fill border-b border-border-fill">
+			<div class="tempo-container flex-1 pb-5 pt-2">
+				<nav aria-label="<?php esc_attr_e( 'Primary', 'tempo' ); ?>" class="flex flex-col">
+					<?php // Button-styled items sit at the bottom of the panel (mt-auto), 20px above the screen edge, with no divider above them. ?>
+					<ul class="flex flex-1 flex-col divide-y divide-border-fill [&>:has(+[data-mobile-nav-button])]:border-b-0 [&>[data-mobile-nav-button]+[data-mobile-nav-button]]:mt-0">
 						<?php foreach ( $primary_tree as $node ) : ?>
 							<?php tempo_render_mobile_nav_item( $node ); ?>
 						<?php endforeach; ?>

@@ -1,0 +1,15 @@
+/**
+ * Scoped CSS for the Membership Cards component.
+ *
+ * Only what utilities can't express: heading colors inside the
+ * WYSIWYGs. The checkmark list is a global WYSIWYG format
+ * (.tempo-list-check, app.css), not specific to this component.
+ */
+
+/*
+ * Figma colors headings with text/heading. :where() keeps specificity
+ * at zero, so an editor's Formats -> Color span still wins.
+ */
+.tempo-membership-cards .tempo-prose :where(h1, h2, h3, h4, h5, h6) {
+	color: var(--color-heading-fill);
+}

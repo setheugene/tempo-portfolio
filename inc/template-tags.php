@@ -49,11 +49,11 @@ function tempo_get_nav_menu_name( string $location, string $fallback = '' ): str
 }
 
 /**
- * A footer link column's heading: the assigned menu's Column Heading
+ * The footer menu's heading: the assigned menu's Column Heading
  * field (inc/navigation.php, group_tempo_nav_footer_menu) if set,
  * otherwise the menu's name, otherwise $fallback.
  *
- * @param string $location Footer nav menu location key (footer_1, footer_2).
+ * @param string $location Footer nav menu location key (footer_1).
  * @param string $fallback Fallback label when no menu is assigned.
  */
 function tempo_get_footer_menu_heading( string $location, string $fallback = '' ): string {

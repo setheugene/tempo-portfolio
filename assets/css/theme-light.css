@@ -42,7 +42,7 @@
 	--color-danger-fill: var(--hex-codes-status-error);
 
 	/* Typography / surfaces (Figma text-heading, text-keyphrase, background-fill-hover) */
-	--color-heading-fill: var(--hex-codes-black);
+	--color-heading-fill: var(--hex-codes-charcoal);
 	--color-keyphrase-fill: var(--hex-codes-dark-1);
 	--color-background-hover-fill: var(--hex-codes-mid-2);
 

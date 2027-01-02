@@ -60,6 +60,20 @@ function tempo_style_field( string $slug, array $args = array() ): array {
 }
 
 /**
+ * The scope that contrasts with a section's Style: dark on a light or
+ * accent section, light on a dark one. For a surface inside a section
+ * that should always stand apart from it without its own picker (e.g.
+ * Membership Cards' cards). A WYSIWYG on such a surface previews in
+ * the same scope via the tempo-scope-contrast wrapper class, which
+ * assets/js/admin/fields.js maps the same way; keep the two in step.
+ *
+ * @param string $style The section's scope (light/dark/accent).
+ */
+function tempo_contrast_scope( string $style ): string {
+	return 'dark' === $style ? 'light' : 'dark';
+}
+
+/**
  * The "Heading tag" field that goes right before every heading text
  * field: picks the heading's level (h1-h6) for the page outline, or p
  * to keep it out of the outline. The template keeps the heading's

@@ -3,9 +3,9 @@
  * Site footer (Figma node 2247:1788). Always the dark scope: it has no
  * Style picker, unlike page components. Content comes from Theme
  * Options > Footer (logo, tagline, call to action, copyright) and
- * Information (social links); the two link columns are the Footer
- * Menu 1 / Footer Menu 2 locations, titled with each menu's Column
- * Heading field, or its name if that's blank.
+ * Information (social links). The middle column is the one Footer Menu
+ * location, titled with the menu's Column Heading field (or its name),
+ * its links split over two columns.
  *
  * @package Tempo
  */
@@ -22,16 +22,19 @@ $copyright_override = tempo_option( 'copyright_override' );
 $privacy_policy_url = get_privacy_policy_url();
 $platform_labels    = tempo_get_social_platforms();
 
-$footer_menus = array(
-	'footer_1' => __( 'Footer Menu 1', 'tempo' ),
-	'footer_2' => __( 'Footer Menu 2', 'tempo' ),
-);
+$footer_menu_location = 'footer_1';
+$footer_menu_rows     = 0;
 
-$active_footer_menus = array_filter(
-	$footer_menus,
-	static fn( $location ) => has_nav_menu( $location ),
-	ARRAY_FILTER_USE_KEY
-);
+if ( has_nav_menu( $footer_menu_location ) ) {
+	$footer_menu_ids   = get_nav_menu_locations();
+	$footer_menu_items = wp_get_nav_menu_items( $footer_menu_ids[ $footer_menu_location ] );
+	$footer_top_items  = is_array( $footer_menu_items )
+		? array_filter( $footer_menu_items, static fn( $item ) => 0 === (int) $item->menu_item_parent )
+		: array();
+
+	// Links fill two columns top to bottom at every width, the first column taking the odd one.
+	$footer_menu_rows = (int) ceil( count( $footer_top_items ) / 2 );
+}
 ?>
 <footer class="site-footer theme-dark relative overflow-clip bg-background-fill text-foreground-fill">
 	<div class="tempo-footer-topo pointer-events-none absolute inset-0" aria-hidden="true"></div>
@@ -39,55 +42,54 @@ $active_footer_menus = array_filter(
 	<div class="tempo-container relative pt-16 pb-3 lg:pt-10">
 		<div class="grid grid-cols-1 items-center gap-12 text-center lg:grid-cols-3 lg:gap-8">
 
-			<?php if ( $active_footer_menus ) : ?>
-				<div class="flex justify-between gap-16 lg:justify-start lg:gap-8 lg:text-left 2xl:gap-16">
-					<?php foreach ( $active_footer_menus as $location => $fallback_label ) : ?>
-						<?php $menu_name = tempo_get_footer_menu_heading( $location, $fallback_label ); ?>
-						<nav aria-label="<?php echo esc_attr( $menu_name ); ?>">
-							<h2 class="mb-3 font-sans text-paragraph-lg font-bold text-heading-fill"><?php echo esc_html( $menu_name ); ?></h2>
+			<div class="flex justify-center lg:justify-start lg:pl-8">
+				<div class="flex flex-col items-center gap-2">
+					<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="inline-block" rel="home">
+						<?php if ( $footer_logo_id ) : ?>
 							<?php
-							wp_nav_menu(
+							echo wp_get_attachment_image(
+								$footer_logo_id,
+								'medium',
+								false,
 								array(
-									'theme_location' => $location,
-									'container'      => false,
-									'depth'          => 1,
-									'menu_class'     => 'flex flex-col items-center gap-3 lg:items-start [&_a]:duration-300',
-									'fallback_cb'    => false,
+									'class' => 'h-14 w-auto max-w-[280px]',
+									'alt'   => get_bloginfo( 'name' ),
 								)
 							);
 							?>
-						</nav>
-					<?php endforeach; ?>
-				</div>
-			<?php endif; ?>
-
-			<div class="-order-1 flex flex-col items-center gap-2 lg:order-none lg:col-start-2">
-				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="inline-block" rel="home">
-					<?php if ( $footer_logo_id ) : ?>
-						<?php
-						echo wp_get_attachment_image(
-							$footer_logo_id,
-							'medium',
-							false,
-							array(
-								'class' => 'h-14 w-auto max-w-[280px]',
-								'alt'   => get_bloginfo( 'name' ),
-							)
-						);
-						?>
-					<?php else : ?>
-						<span class="font-heading text-heading-3 font-semibold tracking-[-0.05em] text-heading-fill"><?php bloginfo( 'name' ); ?></span>
+						<?php else : ?>
+							<span class="font-heading text-heading-3 font-semibold tracking-[-0.05em] text-heading-fill"><?php bloginfo( 'name' ); ?></span>
+						<?php endif; ?>
+					</a>
+					<?php if ( $footer_tagline ) : ?>
+						<p class="text-center font-heading text-heading-6 text-heading-fill">
+							<?php echo wp_kses( $footer_tagline, array( 'br' => array() ) ); ?>
+						</p>
 					<?php endif; ?>
-				</a>
-				<?php if ( $footer_tagline ) : ?>
-					<p class="text-center font-heading text-heading-6 text-heading-fill">
-						<?php echo wp_kses( $footer_tagline, array( 'br' => array() ) ); ?>
-					</p>
-				<?php endif; ?>
+				</div>
 			</div>
 
+			<?php if ( $footer_menu_rows ) : ?>
+				<?php $menu_name = tempo_get_footer_menu_heading( $footer_menu_location, __( 'Footer Menu', 'tempo' ) ); ?>
+				<nav class="mx-auto w-full max-w-sm text-left lg:max-w-none" aria-label="<?php echo esc_attr( $menu_name ); ?>">
+					<h2 class="mb-3 border-b border-border-fill pb-1.5 font-sans text-paragraph-lg font-bold text-heading-fill"><?php echo esc_html( $menu_name ); ?></h2>
+					<?php
+					wp_nav_menu(
+						array(
+							'theme_location' => $footer_menu_location,
+							'container'      => false,
+							'depth'          => 1,
+							'menu_class'     => 'grid grid-flow-col grid-cols-2 grid-rows-[repeat(var(--tempo-footer-menu-rows),auto)] gap-x-8 gap-y-3 [&_a]:duration-300',
+							'items_wrap'     => '<ul id="%1$s" class="%2$s" style="--tempo-footer-menu-rows: ' . $footer_menu_rows . '">%3$s</ul>',
+							'fallback_cb'    => false,
+						)
+					);
+					?>
+				</nav>
+			<?php endif; ?>
+
 			<?php if ( $footer_cta_title || ( $footer_cta_url && $footer_cta_label ) ) : ?>
-				<div class="mx-auto flex w-full max-w-sm flex-col items-center gap-5 lg:col-start-3 lg:max-w-none">
+				<div class="mx-auto flex w-full max-w-sm flex-col items-center gap-5 lg:col-start-3 lg:mr-8 lg:max-w-[262px]">
 					<?php if ( $footer_cta_title ) : ?>
 						<h2 class="font-sans text-paragraph-lg font-bold text-heading-fill"><?php echo esc_html( $footer_cta_title ); ?></h2>
 					<?php endif; ?>

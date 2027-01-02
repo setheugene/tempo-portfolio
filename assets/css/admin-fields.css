@@ -97,3 +97,15 @@ body.tempo-prose {
 body.tempo-post-content.wp-autoresize {
 	padding: 16px 20px !important;
 }
+
+/* Tighten the flexible-content "Add Component" picker. ACF Pro fixes
+   each item at height: 40px, which makes a long component list tall
+   and slow to scan. The layout-actions popup (rename/disable) is left
+   at ACF's default. */
+.acf-fc-popup:not(.acf-more-layout-actions) li {
+	height: 28px;
+}
+
+.acf-fc-popup:not(.acf-more-layout-actions) a {
+	padding-block: 2px;
+}

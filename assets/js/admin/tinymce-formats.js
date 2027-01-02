@@ -1,6 +1,6 @@
 /**
  * Custom "Formats" TinyMCE dropdown for ACF WYSIWYG fields — houses the
- * Typography, Color and Buttons submenus (and any future WYSIWYG format
+ * Typography, Color, Buttons and List Style submenus (and any future WYSIWYG format
  * additions).
  *
  * Typography vs. the core Paragraph/Heading dropdown: Typography only
@@ -43,6 +43,14 @@
 	];
 
 	var ALL_BUTTON_CLASSES = [ 'tempo-btn', 'tempo-btn-primary', 'tempo-btn-ghost', 'tempo-link-arrow' ];
+
+	// List Style: a tempo-list-<name> class on the ul/ol (styles in
+	// app.css). Stored in saved content, so never rename `name`.
+	var LIST_STYLES = [ { name: 'check', label: 'Checkmark List' } ];
+
+	function listClass( name ) {
+		return 'tempo-list-' + name;
+	}
 
 	// Figma text styles — mirrors tokens.css's --text-* type scale.
 	var TYPE_STYLES = [
@@ -301,6 +309,85 @@
 			},
 		} );
 
+		// Every list the selection touches (the innermost one, for a
+		// nested list), or the list holding the cursor.
+		function getLists() {
+			var lists = [];
+			var add = function ( list ) {
+				if ( list && -1 === lists.indexOf( list ) ) {
+					lists.push( list );
+				}
+			};
+
+			editor.selection.getSelectedBlocks().forEach( function ( block ) {
+				add( editor.dom.getParent( block, 'ul,ol' ) );
+			} );
+
+			if ( ! lists.length ) {
+				add( editor.dom.getParent( editor.selection.getNode(), 'ul,ol' ) );
+			}
+
+			return lists;
+		}
+
+		function applyListStyle( name ) {
+			var lists = getLists();
+
+			if ( ! lists.length ) {
+				editor.notificationManager.open( {
+					text: 'Place the cursor inside a bulleted or numbered list first.',
+					type: 'warning',
+					timeout: 4000,
+				} );
+				return;
+			}
+
+			editor.undoManager.transact( function () {
+				lists.forEach( function ( list ) {
+					LIST_STYLES.forEach( function ( style ) {
+						editor.dom.removeClass( list, listClass( style.name ) );
+					} );
+
+					if ( name ) {
+						editor.dom.addClass( list, listClass( name ) );
+					}
+				} );
+			} );
+
+			editor.nodeChanged();
+		}
+
+		var listMenu = LIST_STYLES.map( function ( style ) {
+			return {
+				text: style.label,
+				onclick: function () {
+					applyListStyle( style.name );
+				},
+				onPostRender: function () {
+					var menuItem = this;
+					var update = function () {
+						var lists = getLists();
+						menuItem.disabled( ! lists.length );
+						menuItem.active(
+							!! lists.length &&
+								lists.every( function ( list ) {
+									return editor.dom.hasClass( list, listClass( style.name ) );
+								} )
+						);
+					};
+					update();
+					editor.on( 'NodeChange', update );
+				},
+			};
+		} );
+
+		listMenu.push( {
+			text: 'Default',
+			onclick: function () {
+				applyListStyle( null );
+			},
+		} );
+
 		var removeButtonItem = {
 			text: 'Remove button style',
 			onclick: function () {
@@ -318,6 +405,7 @@
 				{ text: 'Typography', menu: typeMenu },
 				{ text: 'Color', menu: colorMenu },
 				{ text: 'Buttons', menu: buttonMenu },
+				{ text: 'List Style', menu: listMenu },
 			],
 		} );
 	} );

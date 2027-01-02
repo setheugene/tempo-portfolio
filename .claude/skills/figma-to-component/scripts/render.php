@@ -149,6 +149,9 @@ function wp_get_attachment_image( $image, $size = 'full', $icon = false, $attr =
 function tempo_heading_tag( $value, $fallback = 'h2' ) {
 	return is_string( $value ) && preg_match( '/^(h[1-6]|p)$/', $value ) ? $value : $fallback;
 }
+function tempo_contrast_scope( $style ) {
+	return 'dark' === $style ? 'light' : 'dark';
+}
 function tempo_render_image_crop( $field, $size = 'full', $attr = array(), $cover = false ) {
 	$value = get_sub_field( $field );
 	$url   = is_array( $value ) ? ( $value['image'] ?? '' ) : $value;

@@ -110,7 +110,7 @@ add_action(
 						'name'         => 'footer_cta_title',
 						'label'        => __( 'Call to Action Title', 'tempo' ),
 						'type'         => 'text',
-						'instructions' => __( 'Last column of the footer, after Footer Menu 1 and Footer Menu 2. Each menu\'s column title is its Column Heading (Appearance > Menus), or the menu name if blank.', 'tempo' ),
+						'instructions' => __( 'Right-hand column of the footer, after the Footer Menu. The menu\'s title is its Column Heading (Appearance > Menus), or the menu name if blank.', 'tempo' ),
 					),
 					array(
 						'key'           => 'field_tempo_options_footer_cta_link',

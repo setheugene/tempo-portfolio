@@ -117,6 +117,40 @@
 	}
 
 	/*
+	 * WYSIWYG "Formats" -> List Style -> Checkmark List
+	 * (tinymce-formats.js): a circle-check icon in place of the bullet
+	 * or number, on a ul or an ol. The icon is a mask over icon-fill,
+	 * so it follows the section's scope. Only direct children get one,
+	 * so a nested plain list keeps its own markers. The class is stored
+	 * in saved content: never rename it.
+	 */
+	.tempo-prose :where(ul.tempo-list-check, ol.tempo-list-check) {
+		list-style: none;
+		padding-left: 0;
+	}
+
+	.tempo-prose :where(.tempo-list-check > li) {
+		position: relative;
+		padding-left: calc(var(--spacing) * 6);
+	}
+
+	.tempo-prose :where(.tempo-list-check > li:not(:last-child)) {
+		margin-block-end: calc(var(--spacing) * 2);
+	}
+
+	/* Figma's 16px icon, whose 2px stroke overhangs it by 1px each side. */
+	.tempo-prose :where(.tempo-list-check > li)::before {
+		content: '';
+		position: absolute;
+		top: calc(0.5lh - 9px);
+		left: -1px;
+		width: 18px;
+		height: 18px;
+		background-color: var(--color-icon-fill);
+		mask: url('../img/circle-check.svg') center / contain no-repeat;
+	}
+
+	/*
 	 * :not() excludes WYSIWYG "Formats" > Buttons-styled links
 	 * (.tempo-btn-primary/.tempo-btn-ghost/.tempo-link-arrow —
 	 * buttons.css) rather than just relying on source order: both

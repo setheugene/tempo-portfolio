@@ -25,8 +25,8 @@ add_action(
 		register_nav_menus(
 			array(
 				'primary'  => __( 'Primary Menu', 'tempo' ),
-				'footer_1' => __( 'Footer Menu 1', 'tempo' ),
-				'footer_2' => __( 'Footer Menu 2', 'tempo' ),
+				// Key kept from when the footer had two menus: renaming it would unassign the live menu.
+				'footer_1' => __( 'Footer Menu', 'tempo' ),
 			)
 		);
 
